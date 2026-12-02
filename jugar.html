@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0c0d11">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- jugar.js cambia estas dos líneas por las del juego (nombre e icono) -->
+    <link rel="manifest" id="Manifiesto" href="manifest.json">
+    <link rel="apple-touch-icon" id="IconoApple" href="icon-192.png">
+    <link rel="icon" href="icon-192.png">
+    <link rel="stylesheet" href="style.css">
+    <title>PkStore</title>
+</head>
+<body class="body jugador" id="body">
+
+    <script>
+        /* aplica el tema guardado antes de pintar la página (jugar.js lo vuelve a aplicar al iniciar) */
+        (function () {
+            try {
+                var tema = localStorage.getItem("temas");
+                var otros = ["medianoche", "oceano", "bosque", "atardecer", "violeta", "rosa", "arena"];
+
+                if (tema === "claro") document.body.classList.add("Bdc");
+                else if (otros.indexOf(tema) >= 0) document.body.classList.add("tema-" + tema);
+            } catch (error) {}
+        })();
+    </script>
+
+<!------------------------------------
+el juego, a pantalla completa
+------------------------------------>
+    <iframe
+        id="Marco"
+        class="jugador-marco"
+        title="juego"
+        sandbox="allow-scripts allow-forms allow-popups allow-modals"
+        referrerpolicy="no-referrer"
+        hidden
+    ></iframe>
+
+    <button type="button" id="BtnMenu" class="jugador-menu" aria-label="pausa y menú del juego" onclick="PausarJuego()" hidden>
+        <canvas class="ico" data-icono="juego-pausa" data-tamano="20" data-color="#ffffff" aria-hidden="true"></canvas>
+    </button>
+
+<!------------------------------------
+pausa (mismo diseño que el visor de la tienda)
+------------------------------------>
+    <div id="Pausa" class="visor-pausa jugador-capa" hidden>
+        <div class="juego-pausa">
+
+            <div class="juego-pausa-cab">
+                <span class="juego-pausa-icono">
+                    <canvas class="ico" data-icono="juegos" data-tamano="26" aria-hidden="true"></canvas>
+                </span>
+                <div class="juego-pausa-titulos">
+                    <h2 id="PausaTitulo">En pausa</h2>
+                    <p class="nota">Tu progreso se guarda en este dispositivo.</p>
+                </div>
+            </div>
+
+            <button type="button" class="juego-seguir" onclick="SeguirJuego()">
+                <span class="juego-seguir-circulo">
+                    <canvas class="ico" data-icono="juego-seguir" data-tamano="24" data-color="#ffffff" aria-hidden="true"></canvas>
+                </span>
+                <span>Seguir jugando</span>
+            </button>
+
+            <div class="juego-opciones">
+                <button type="button" class="juego-opcion" onclick="ReiniciarJuego()">
+                    <span class="juego-opcion-icono"><canvas class="ico" data-icono="juego-reiniciar" data-tamano="22" aria-hidden="true"></canvas></span>
+                    <span>Reiniciar</span>
+                </button>
+                <button type="button" class="juego-opcion" data-pantalla-completa onclick="PantallaCompletaJuego()">
+                    <span class="juego-opcion-icono"><canvas class="ico" data-icono="expandir" data-tamano="22" aria-hidden="true"></canvas></span>
+                    <span class="texto-pantalla-completa">Pantalla completa</span>
+                </button>
+                <button type="button" class="juego-opcion" onclick="MostrarInstalar()">
+                    <span class="juego-opcion-icono"><canvas class="ico" data-icono="instalar" data-tamano="22" aria-hidden="true"></canvas></span>
+                    <span>Agregar a la pantalla principal</span>
+                </button>
+                <button type="button" class="juego-opcion peligro" onclick="BorrarProgresoJuego()">
+                    <span class="juego-opcion-icono"><canvas class="ico" data-icono="eliminar" data-tamano="22" aria-hidden="true"></canvas></span>
+                    <span>Borrar progreso</span>
+                </button>
+                <button type="button" class="juego-opcion" onclick="IrAPkStore()">
+                    <span class="juego-opcion-icono"><canvas class="ico" data-icono="inicio" data-tamano="22" aria-hidden="true"></canvas></span>
+                    <span>Ir a PkStore</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+<!------------------------------------
+agregar a la pantalla principal
+------------------------------------>
+    <div id="Instalar" class="jugador-capa jugador-instalar" hidden>
+        <div class="jugador-tarjeta">
+            <img id="InstalarIcono" class="det-icono" alt="">
+            <h1 id="InstalarNombre"></h1>
+
+            <p class="nota">
+                Agrega este juego a tu pantalla principal para abrirlo directo, sin entrar a PkStore.
+                Queda guardado en tu dispositivo y también abre sin internet.
+            </p>
+
+            <button type="button" id="BtnAgregar" class="btn azul ancho" onclick="AgregarAhora()">
+                <canvas class="ico" data-icono="instalar" data-tamano="20" aria-hidden="true"></canvas>
+                <span>Agregar a la pantalla principal</span>
+            </button>
+            <p id="InstruccionesInstalar" class="nota"></p>
+
+            <div class="guardado-botones">
+                <button type="button" class="btn chico" onclick="JugarAhora()"><canvas class="ico" data-icono="reproducir" data-tamano="18" aria-hidden="true"></canvas><span>Jugar ahora</span></button>
+                <button type="button" class="btn chico" onclick="CopiarEnlaceBtn()"><canvas class="ico" data-icono="enlace" data-tamano="18" aria-hidden="true"></canvas><span>Copiar enlace</span></button>
+                <button type="button" class="btn chico" onclick="IrAPkStore()"><canvas class="ico" data-icono="inicio" data-tamano="18" aria-hidden="true"></canvas><span>Ir a PkStore</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="Mensaje" class="jugador-capa jugador-mensaje">
+        <span class="carga-logo">pk</span>
+        <p id="MensajeTexto">cargando...</p>
+        <button type="button" id="MensajeBoton" class="btn chico" onclick="IrAPkStore()" hidden>
+            <canvas class="ico" data-icono="inicio" data-tamano="18" aria-hidden="true"></canvas>
+            <span>Ir a PkStore</span>
+        </button>
+    </div>
+
+    <script>
+        /* PWA: se registra aquí para que no dependa de que los demás archivos carguen bien */
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("sw.js", { scope: "./" })
+                .catch(error => console.log("sin service worker", error));
+        }
+    </script>
+    <script src="iconos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="datos.js"></script>
+    <script src="nucleo.js"></script>
+    <script src="jugar.js"></script>
+</body>
+</html>
