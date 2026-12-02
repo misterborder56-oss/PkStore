@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PkStore</string>
+    <string name="title_activity_main">PkStore</string>
+    <string name="package_name">com.misterborder56.pkstore</string>
+    <string name="custom_url_scheme">com.misterborder56.pkstore</string>
+</resources>
