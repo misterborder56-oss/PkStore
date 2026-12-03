@@ -9,8 +9,7 @@ on:
 permissions:
   contents: read
 
-jobs:
-  build:
+jobs:  build:
     name: Compilar APK Android
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -18,6 +17,11 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
