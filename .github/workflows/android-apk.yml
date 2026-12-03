@@ -27,11 +27,10 @@ jobs:
 
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-37
-            build-tools;36.0.0
+
+      - name: Instalar paquetes Android
+        run: |
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0"
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
