@@ -78,8 +78,13 @@ USING ((SELECT auth.uid()) = usuario_id);
 
 ALTER VIEW public.apks_resumen SET (security_invoker = false);
 
--- 4) Remove TRUNCATE from API roles. TRUNCATE bypasses row-level security.
+-- 4) Remove schema/table privileges that bypass row-level security or are
+--    unnecessary for public API clients.
+REVOKE CREATE ON SCHEMA public FROM PUBLIC, anon, authenticated;
 REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public FROM PUBLIC, anon, authenticated;
+REVOKE TRUNCATE ON TABLE storage.objects FROM PUBLIC, anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  REVOKE TRUNCATE ON TABLES FROM PUBLIC, anon, authenticated;
 
 -- 5) Harden search_path for every SECURITY DEFINER function in public.
 --    pg_temp is explicitly last so temporary objects cannot shadow public objects.
