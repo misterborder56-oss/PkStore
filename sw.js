@@ -3,7 +3,7 @@
 //////////////////////////////
 
 /* sube el número cuando cambies archivos para renovar la copia guardada */
-const CACHE = "pkStore-v15";
+const CACHE = "pkStore-v16";
 
 /* rutas relativas: funcionan también en https://usuario.github.io/PkStore/ */
 const ARCHIVOS = [
