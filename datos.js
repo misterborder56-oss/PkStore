@@ -743,7 +743,7 @@ function crearDatosSupabase() {
             flowType: "pkce",
             autoRefreshToken: true,
             persistSession: true,
-            detectSessionInUrl: true
+            detectSessionInUrl: false
         }
     });
 
