@@ -193,6 +193,12 @@ function crearDatosLocal() {
             return aPerfil(u);
         },
 
+        async entrarGoogle() {
+            throw new Error("El inicio con Google requiere que PkStore esté conectado a Supabase.");
+        },
+
+        async confirmarTerminosGoogle() {},
+
         async salir() {
             localStorage.removeItem("sesionId");
         },
@@ -774,11 +780,19 @@ function crearDatosSupabase() {
     async function aPerfil(user) {
         if (!user) return null;
         const { data } = await sb.from("perfiles").select("nombre, foto").eq("id", user.id).maybeSingle();
+        const metadata = user.user_metadata || {};
+        const nombreGoogle = metadata.full_name || metadata.name || metadata.nombre ||
+            (user.email ? user.email.split("@")[0] : "usuario");
+        const nombre = (data && data.nombre) || String(nombreGoogle).trim().slice(0, 20) || "usuario";
+        const foto = data && data.foto
+            ? urlPublica("imagenes", data.foto)
+            : urlSegura(metadata.avatar_url || metadata.picture || "");
+
         return {
             id: user.id,
             email: user.email,
-            nombre: data ? data.nombre : "usuario",
-            foto: data ? urlPublica("imagenes", data.foto) : null
+            nombre: nombre,
+            foto: foto
         };
     }
 
@@ -800,6 +814,44 @@ function crearDatosSupabase() {
                 throw new Error(error.message);
             }
             return data.session ? aPerfil(data.user) : null;
+        },
+
+        /* OAuth web con Supabase. La URL de retorno se limita a esta misma página. */
+        async entrarGoogle() {
+            const clavePendiente = "pkstore_google_terminos_pendientes";
+            localStorage.setItem(clavePendiente, JSON.stringify({
+                version: VERSION_TERMINOS,
+                expira: Date.now() + 10 * 60 * 1000
+            }));
+
+            const redirectTo = window.location.origin + window.location.pathname;
+            const { error } = await sb.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: redirectTo,
+                    queryParams: { prompt: "select_account" }
+                }
+            });
+
+            if (error) {
+                localStorage.removeItem(clavePendiente);
+                throw new Error(traducirErrorAuth(error));
+            }
+        },
+
+        /* Guarda en user_metadata la versión aceptada después de volver del proveedor. */
+        async confirmarTerminosGoogle() {
+            const clavePendiente = "pkstore_google_terminos_pendientes";
+            const pendiente = JSON.parse(localStorage.getItem(clavePendiente) || "null");
+            if (!pendiente) return;
+
+            localStorage.removeItem(clavePendiente);
+            if (!pendiente.version || Date.now() > pendiente.expira) return;
+
+            const { error } = await sb.auth.updateUser({
+                data: { terminos_aceptados: pendiente.version }
+            });
+            if (error) throw new Error(traducirErrorAuth(error));
         },
 
         async entrar(email, clave) {
