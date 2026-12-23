@@ -114,6 +114,12 @@ registrar
             </label>
 
             <button type="submit" class="btn azul ancho">Registrarme</button>
+
+            <div class="auth-google-separador"><span>o continúa con</span></div>
+            <button type="button" class="btn-google" onclick="GoogleRegistroBtn()">
+                <span class="google-g" aria-hidden="true">G</span>
+                <span>Continuar con Google</span>
+            </button>
         </form>
 
         <p class="auth-alterno">
@@ -178,7 +184,19 @@ login
                 <button type="button" class="enlace-texto" onclick="AbrirRecuperar()">¿Olvidaste tu contraseña?</button>
             </div>
 
+            <label class="acepto auth-google-terminos">
+                <input type="checkbox" id="AceptoTerminosGoogleLogin">
+                <span>Acepto los
+                    <button type="button" class="enlace-texto" onclick="abrirTerminos()">términos y condiciones</button>
+                </span>
+            </label>
+
             <button type="submit" class="btn azul ancho">Entrar</button>
+            <div class="auth-google-separador"><span>o continúa con</span></div>
+            <button type="button" class="btn-google" onclick="GoogleLoginBtn()">
+                <span class="google-g" aria-hidden="true">G</span>
+                <span>Continuar con Google</span>
+            </button>
         </form>
 
         <p class="auth-alterno">
