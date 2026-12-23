@@ -783,7 +783,8 @@ function crearDatosSupabase() {
         const metadata = user.user_metadata || {};
         const nombreGoogle = metadata.full_name || metadata.name || metadata.nombre ||
             (user.email ? user.email.split("@")[0] : "usuario");
-        const nombre = (data && data.nombre) || String(nombreGoogle).trim().slice(0, 20) || "usuario";
+        const nombreGuardado = data && data.nombre && data.nombre !== "usuario" ? data.nombre : null;
+        const nombre = nombreGuardado || String(nombreGoogle).trim().slice(0, 20) || "usuario";
         const foto = data && data.foto
             ? urlPublica("imagenes", data.foto)
             : urlSegura(metadata.avatar_url || metadata.picture || "");
