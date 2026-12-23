@@ -737,7 +737,15 @@ function crearDatosLocal() {
 //MODO NUBE (Supabase)
 //////////////////////////////
 function crearDatosSupabase() {
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    /* PKCE conserva el intercambio del código OAuth al volver desde Google. */
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+            flowType: "pkce",
+            autoRefreshToken: true,
+            persistSession: true,
+            detectSessionInUrl: true
+        }
+    });
 
     /* lanza el error de Supabase o devuelve los datos */
     function ok({ data, error }) {
@@ -802,7 +810,23 @@ function crearDatosSupabase() {
 
         /* ---------- cuentas ---------- */
         async sesion() {
-            const { data } = await sb.auth.getSession();
+            /* En el retorno OAuth, intercambia explícitamente ?code= por la sesión PKCE.
+               Esto evita enviar al usuario al registro antes de guardar la sesión. */
+            const url = new URL(window.location.href);
+            const authCode = url.searchParams.get("code");
+
+            if (authCode) {
+                const { data, error } = await sb.auth.exchangeCodeForSession(authCode);
+                if (error) throw new Error(traducirErrorAuth(error));
+                url.searchParams.delete("code");
+                url.searchParams.delete("state");
+                window.history.replaceState({}, document.title,
+                    url.pathname + (url.search ? url.search : "") + url.hash);
+                return aPerfil(data.session ? data.session.user : null);
+            }
+
+            const { data, error } = await sb.auth.getSession();
+            if (error) throw new Error(traducirErrorAuth(error));
             return aPerfil(data.session ? data.session.user : null);
         },
 
