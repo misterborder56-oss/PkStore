@@ -4251,7 +4251,11 @@ async function cargar() {
     try {
         usuario = await Datos.sesion();
     } catch (error) {
+        console.error("No se pudo restaurar la sesión de Supabase:", error);
         usuario = null;
+        ir("DvLogin");
+        alert("No se pudo completar el inicio de sesión. " + (error.message || "Inténtalo otra vez."));
+        return;
     }
 
     if (usuario) {
