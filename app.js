@@ -663,6 +663,40 @@ async function LoginBtn() {
     }
 }
 
+/* Google OAuth: el consentimiento se exige desde ambas pantallas de acceso. */
+async function EntrarGoogleBtn(idAceptacion) {
+    const aceptacion = document.getElementById(idAceptacion);
+
+    if (!aceptacion || !aceptacion.checked) {
+        alert("Debes aceptar los términos y condiciones para continuar con Google.");
+        return;
+    }
+
+    const botones = Array.from(document.querySelectorAll(".btn-google"));
+    botones.forEach(boton => {
+        boton.disabled = true;
+        boton.setAttribute("aria-busy", "true");
+    });
+
+    try {
+        await Datos.entrarGoogle();
+    } catch (error) {
+        alert(error.message || "No se pudo iniciar sesión con Google.");
+        botones.forEach(boton => {
+            boton.disabled = false;
+            boton.removeAttribute("aria-busy");
+        });
+    }
+}
+
+function GoogleRegistroBtn() {
+    return EntrarGoogleBtn("AceptoTerminos");
+}
+
+function GoogleLoginBtn() {
+    return EntrarGoogleBtn("AceptoTerminosGoogleLogin");
+}
+
 
 async function SalirBtn() {
     await enviarTiempo();
@@ -4221,6 +4255,13 @@ async function cargar() {
     }
 
     if (usuario) {
+        if (typeof Datos.confirmarTerminosGoogle === "function") {
+            try {
+                await Datos.confirmarTerminosGoogle();
+            } catch (error) {
+                console.warn("No se pudo guardar la aceptación de términos de Google", error);
+            }
+        }
         cargarPendiente();
         sincronizarLogros(usuario);
         actualizarMenuUsuario();
