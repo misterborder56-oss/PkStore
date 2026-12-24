@@ -25,3 +25,17 @@ function calidadAuto(c) {
 }
 return { LADO_ESCRITORIO_SEGURO, leer, decidir, calidadAuto };
 });
+
+// Carga el shell del editor después de que boot() monte el Studio.
+if (typeof window !== "undefined" && !window.__pkStudioShellLoader) {
+  window.__pkStudioShellLoader = true;
+  window.addEventListener("DOMContentLoaded", () => {
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = new URL("studio-shell.css", document.baseURI).href;
+    document.head.append(stylesheet);
+    const script = document.createElement("script");
+    script.src = new URL("studio-shell.js", document.baseURI).href;
+    document.body.append(script);
+  }, { once: true });
+}
