@@ -108,6 +108,15 @@
   const canvas = $("#canvas", stageBox || center);
   const editorToolbar = $("#bar");
   if (editorToolbar && stageBox) stageBox.append(editorToolbar);
+  // Place floating controls in the stage's coordinate space. The core editor
+  // measures #zoomw from #stage, so keeping it under main makes it drift over
+  // the explorer after the Studio shell is assembled.
+  for (const control of [$("#zoomw"), $("#fab")]) {
+    if (control && stageBox) stageBox.append(control);
+  }
+  const stage = $("#stage", stageBox || center);
+  const zoomControls = $("#zoomw", stageBox || center);
+  if (stage && zoomControls) zoomControls.style.top = `${stage.offsetTop + stage.offsetHeight - 44}px`;
   stageBox?.insertAdjacentHTML("afterbegin", `<div id="pkstudioViewportBadge">Vista del proyecto</div>`);
   stageBox?.insertAdjacentHTML("beforeend", `<section id="pkstudioWelcome" aria-label="Bienvenida a PK Studio">
     <div class="pk-welcome-copy"><span class="pk-welcome-kicker">PK STUDIO 2.0 · ESPACIO CREATIVO</span><h1>Diseña tu próximo mundo.</h1><p>Construye páginas y experiencias 3D desde un solo lugar.</p><div class="pk-welcome-actions"><button class="pk-welcome-primary" type="button" data-studio-open3d>${icon("cube")}Abrir escena 3D</button><button type="button" data-studio-open-code>${icon("code")}Editar código</button></div><div class="pk-welcome-tip"><span>Atajo</span><kbd>Ctrl K</kbd><span>para buscar archivos del proyecto</span></div></div>

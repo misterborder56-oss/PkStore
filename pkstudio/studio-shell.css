@@ -180,12 +180,17 @@ main.pkstudio-main {
 #pkstudioTabs .pk-tab-js { color: #f4d25f; }
 #pkstudioTabs .pk-tab-scene { margin-left: auto; }
 #pkstudioTabs .pk-tab-scene svg { color: #5daeff; }
-#pkstudioViewportBadge { position: absolute; z-index: 2; top: 70px; left: calc(var(--pk-rail) + var(--pk-explorer) + 16px); display: flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid #28446c; border-radius: 9px; background: #081427d9; color: #b8cbf3; font-size: 11px; pointer-events: none; }
+#pkstudioViewportBadge { position: absolute; z-index: 2; top: 52px; left: 64px; display: flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid #28446c; border-radius: 9px; background: #081427d9; color: #b8cbf3; font-size: 11px; pointer-events: none; }
+#stagebox:not(.pk-stage-has-content) #pkstudioViewportBadge { display: none; }
+#stagebox:not(.pk-stage-has-content) #zoomw { display: none; }
 #pkstudioViewportBadge::before { width: 7px; height: 7px; border-radius: 50%; background: #22d795; content: ""; }
 #center #stagebox { position: relative; flex: 1; min-height: 190px; overflow: hidden; }
 #center #stage { min-width: 0; padding-top: 50px; background: radial-gradient(#273759 1px, transparent 1px) 0 0/19px 19px, #0a1120; }
 #center #canvas { box-shadow: 0 0 0 1px #263452, 0 24px 60px #000b; }
-#center #bar { top: 7px; left: 10px; right: 10px; max-width: calc(100% - 20px); border-radius: 11px; }
+#center #bar { top: 7px; left: 10px; right: 64px; max-width: calc(100% - 74px); border-radius: 11px; }
+#stagebox > #fab { top: 7px; right: 10px; }
+#stagebox > #zoomw { left: 8px; }
+main.pkstudio-main > #rs { display: none !important; }
 #center #dock { top: 56px; }
 #center #bar { z-index: 3; }
 #center #stagebox:not(.pk-stage-has-content) #canvas { visibility: hidden; }
@@ -317,7 +322,7 @@ body.pk-code-open.pk-preview-open #view { left: calc(var(--pk-rail) + var(--pk-e
   body.pk-inspector-open #pkstudioInspector { transform: translateY(0); }
   .pk-profile-card { margin: 8px 10px 5px; padding: 9px; }
   .pk-profile-status { margin-top: 6px; padding-top: 5px; }
-  #pkstudioViewportBadge { left: calc(var(--pk-rail) + 12px); top: 54px; }
+  #pkstudioViewportBadge { left: 60px; top: 52px; }
   #pkstudioTerminal { flex-basis: 112px; }
   #code, #view { top: calc(var(--pk-top-height) + 38px); right: 0; bottom: 24px; left: var(--pk-rail); }
   body.pk-code-open.pk-preview-open #code { right: 0; }
