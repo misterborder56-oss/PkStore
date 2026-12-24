@@ -89,6 +89,17 @@
       <div class="pk-explorer-foot"><strong>PK Studio</strong><span class="pk-green-dot"></span>Guardado en este dispositivo</div>
     </section>`);
 
+  if (window.parent !== window && typeof window.parent.InicioBtn === "function") {
+    const backToStore = document.createElement("button");
+    backToStore.type = "button";
+    backToStore.dataset.studioHome = "";
+    backToStore.title = "Volver a PkStore";
+    backToStore.setAttribute("aria-label", "Volver a PkStore");
+    backToStore.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>';
+    backToStore.addEventListener("click", () => window.parent.InicioBtn());
+    $("#pkstudioRail").insertBefore(backToStore, $("#pkstudioRail [data-studio-nav=explorer]"));
+  }
+
   const studioTabs = document.createElement("div");
   studioTabs.id = "pkstudioTabs";
   studioTabs.innerHTML = `<button type="button" class="active pk-tab-html" data-studio-mode="design">${icon("file")}<span>Diseño visual</span></button><button type="button" data-studio-open-code>${icon("code")}<span>Código</span></button><button type="button" class="pk-tab-scene" data-studio-open3d>${icon("cube")}<span>Escena 3D</span></button>`;

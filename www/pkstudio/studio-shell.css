@@ -205,6 +205,7 @@ main.pkstudio-main {
 .pk-art-chip { position: absolute; right: 0; bottom: 0; padding: 7px 10px; border: 1px solid #2d4d7b; border-radius: 999px; background: #0a1426db; color: #91baff; font-size: 9px; letter-spacing: .08em; }
 #center #stagebox.pk-stage-has-content #pkstudioWelcome { display: none; }
 #center #tline { flex: none; background: #0d1526; }
+#center #tline.open #tlb { height: min(112px, 16dvh); }
 #center #tlh { min-height: 40px; }
 
 #pkstudioTerminal { display: flex; flex: 0 0 134px; flex-direction: column; min-height: 0; border-top: 1px solid #23304c; background: #070d18; }
