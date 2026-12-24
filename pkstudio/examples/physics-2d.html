@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/webp" href="../../icon-192.webp">
+  <title>PK Physics 2D · Ejemplo</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;background:#080e1d;color:#eef3ff}*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:20px}h1{font-size:clamp(24px,5vw,42px);margin:4px 0}p{color:#b8c5e5}canvas{display:block;width:100%;height:min(64vh,540px);min-height:320px;border:1px solid #2a4e9e;border-radius:20px;background:radial-gradient(ellipse at top,#172c60,#090f20);touch-action:none}.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}button{border:0;border-radius:12px;padding:12px 18px;background:#087dff;color:white;font:inherit;font-weight:700}code{color:#58b7ff}
+  </style>
+</head>
+<body>
+  <h1>PK Physics 2D</h1>
+  <p>Ejemplo local con gravedad, cuerpos dinámicos, colisiones y partículas. Arrastra una caja para moverla.</p>
+  <canvas id="mundo" aria-label="Demostración de físicas 2D"></canvas>
+  <div class="row"><button id="particulas">Emitir partículas</button><button id="pausa">Pausar</button></div>
+  <p id="estado" role="status">Motor iniciado · máximo 80 cuerpos y 500 partículas.</p>
+  <script src="../vendor/pk-physics.min.js"></script>
+  <script src="../physics/bridge-2d.js"></script>
+  <script>
+    const canvas = document.querySelector('#mundo'), game = PkFisica2D.crear(canvas, { escala: 50 });
+    const suelo = game.add({ id: 'suelo', tipo: 'static', ancho: 16, alto: .5, y: -4, color: '#253a71' });
+    const jugador = game.add({ id: 'caja', tipo: 'dynamic', ancho: 1.1, alto: 1.1, x: -2, y: 2, rebote: .16, color: '#138aff' });
+    game.add({ id: 'pelota', forma: 'circle', radio: .5, tipo: 'dynamic', x: 2, y: 4, rebote: .65, color: '#42e6c2' });
+    game.add({ id: 'plataforma', tipo: 'static', ancho: 4, alto: .35, x: 1, y: -1, color: '#784bfa' });
+    let dragging = false, last = null;
+    canvas.addEventListener('pointerdown', e => { dragging = true; last = e.clientX; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointermove', e => { if (!dragging) return; jugador.position = new PkPhysics.Vector2(jugador.position.x + (e.clientX - last) / 50, jugador.position.y); jugador.velocity = PkPhysics.Vector2.zero; last = e.clientX; });
+    document.querySelector('#particulas').onclick = () => { for (let i = 0; i < 24; i++) game.emitir({ x: jugador.position.x, y: jugador.position.y, vx: (Math.random() - .5) * 6, vy: Math.random() * 5, color: '#52d5ff' }); };
+    let running = true; document.querySelector('#pausa').onclick = e => { running = !running; if (running) game.start(); else game.pause(); e.target.textContent = running ? 'Pausar' : 'Continuar'; };
+    game.start();
+  </script>
+</body>
+</html>

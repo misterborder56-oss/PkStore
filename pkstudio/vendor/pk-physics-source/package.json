@@ -1,0 +1,30 @@
+{
+  "name": "pk-physics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor de físicas 2D y 3D modular, en desarrollo.",
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @pk-physics/math && npm run build --workspace @pk-physics/core && npm run build --workspace @pk-physics/physics-2d && npm run build --workspace @pk-physics/physics-3d && npm run build --workspace @pk-physics/fluids && npm run build --workspace @pk-physics/soft-bodies && npm run build --workspace @pk-physics/canvas2d && npm run build --workspace @pk-physics/serialization",
+    "typecheck": "npm run build && npm run typecheck --workspaces --if-present",
+    "test": "npm run build && node --test",
+    "example": "npm run build && node examples/basic-simulation.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run build && npm run format:check && npm run lint && npm run typecheck --workspaces --if-present && node --test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

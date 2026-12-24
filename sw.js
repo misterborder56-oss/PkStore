@@ -3,7 +3,7 @@
 //////////////////////////////
 
 /* sube el número cuando cambies archivos para renovar la copia guardada */
-const CACHE = "pkStore-v17";
+const CACHE = "pkStore-v18";
 
 /* rutas relativas: funcionan también en https://usuario.github.io/PkStore/ */
 const ARCHIVOS = [
@@ -17,7 +17,7 @@ const ARCHIVOS = [
     "jugar.html",
     "jugar.js",
     "manifest.json",
-    "icon-192.png",
+    "icon-192.webp",
     "icon-512.png",
     "icon1.png",
     "icon2.png"
@@ -65,6 +65,12 @@ self.addEventListener("fetch", evento => {
                 return respuesta;
             })
             .catch(() => caches.match(pedido, { ignoreSearch: true })
-                .then(guardado => guardado || caches.match("index.html")))
+                .then(guardado => {
+                    if (guardado) return guardado;
+                    if (new URL(pedido.url).pathname.includes("/pkstudio/")) {
+                        return new Response("Pk Studio todavía no se ha guardado para uso sin conexión.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+                    }
+                    return caches.match("index.html");
+                }))
     );
 });

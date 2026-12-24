@@ -1,0 +1,26 @@
+{
+  "name": "@pk-physics/physics-2d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cuerpos rígidos, colisiones y consultas 2D para PK Physics.",
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@pk-physics/core": "0.1.0",
+    "@pk-physics/math": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

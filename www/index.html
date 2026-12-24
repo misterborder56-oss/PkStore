@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="PkStore">
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/webp" href="icon-192.webp">
+    <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="stylesheet" href="style.css">
     <title>PkStore</title>
 </head>
@@ -326,7 +326,7 @@ menú lateral
             <div class="menu-cab">
                 <div class="menu-marca">
                     <canvas class="ico" data-icono="logo" data-tamano="34" aria-hidden="true"></canvas>
-                    <span class="marca-texto">PkStore</span>
+                    <span class="marca-texto">PkStore 2.0</span>
                 </div>
 
                 <button type="button" class="icono-btn menu-cerrar" aria-label="cerrar menú" onclick="CerrarMenu()">
@@ -360,7 +360,7 @@ menú lateral
                 </div>
 
                 <div class="menu-grupo" data-red>
-                    <p class="menu-grupo-titulo">Publicaciones</p>
+                    <p class="menu-grupo-titulo">Explorar</p>
 
                     <button type="button" class="menu-item" data-red data-pantalla="DvInicio" onclick="InicioBtn()">
                         <span class="menu-icono"><canvas class="ico" data-icono="inicio" data-tamano="20" aria-hidden="true"></canvas></span>
@@ -384,11 +384,16 @@ menú lateral
                 </div>
 
                 <div class="menu-grupo">
-                    <p class="menu-grupo-titulo">Descargas</p>
+                    <p class="menu-grupo-titulo">Biblioteca</p>
 
                     <button type="button" class="menu-item" data-pantalla="DvDescargas" onclick="DescargasBtn()">
                         <span class="menu-icono"><canvas class="ico" data-icono="descargas" data-tamano="20" aria-hidden="true"></canvas></span>
                         <span class="menu-texto">Mis descargas</span>
+                    </button>
+
+                    <button type="button" class="menu-item" data-pantalla="DvDevs" onclick="DevsBtn()">
+                        <span class="menu-icono"><canvas class="ico" data-icono="publicar" data-tamano="20" aria-hidden="true"></canvas></span>
+                        <span class="menu-texto">Mis publicaciones</span>
                     </button>
                 </div>
 
@@ -402,7 +407,7 @@ menú lateral
                 </div>
 
                 <div class="menu-grupo">
-                    <p class="menu-grupo-titulo">Ajustes</p>
+                    <p class="menu-grupo-titulo">Preferencias y ayuda</p>
 
                     <button type="button" class="menu-item" data-pantalla="DvAjustes" onclick="OpcBtn()">
                         <span class="menu-icono"><canvas class="ico" data-icono="ajustes" data-tamano="20" aria-hidden="true"></canvas></span>
@@ -434,7 +439,7 @@ menú lateral
                 </div>
 
                 <div class="menu-grupo">
-                    <p class="menu-grupo-titulo">Desarrollador</p>
+                    <p class="menu-grupo-titulo">Crear y desarrollar</p>
 
                     <button type="button" class="menu-item" data-red data-pantalla="DvDevs" onclick="DevsBtn()">
                         <span class="menu-icono"><canvas class="ico" data-icono="desarrollador" data-tamano="20" aria-hidden="true"></canvas></span>
@@ -450,6 +455,21 @@ menú lateral
                         <span class="menu-icono"><canvas class="ico" data-icono="desarrollador" data-tamano="20" aria-hidden="true"></canvas></span>
                         <span class="menu-texto">Guía para desarrolladores</span>
                     </button>
+
+                    <button type="button" class="menu-item" data-pantalla="DvPkStudio" onclick="AbrirPkStudio()">
+                        <span class="menu-icono"><canvas class="ico" data-icono="cubo" data-tamano="20" aria-hidden="true"></canvas></span>
+                        <span class="menu-texto">PK Studio</span>
+                    </button>
+
+                    <div class="menu-item menu-proximamente" aria-disabled="true">
+                        <span class="menu-icono"><canvas class="ico" data-icono="estrella" data-tamano="20" aria-hidden="true"></canvas></span>
+                        <span class="menu-texto">PK AI Hub</span><small>Próximamente</small>
+                    </div>
+
+                    <div class="menu-item menu-proximamente" aria-disabled="true">
+                        <span class="menu-icono"><canvas class="ico" data-icono="paquete" data-tamano="20" aria-hidden="true"></canvas></span>
+                        <span class="menu-texto">MCP</span><small>Próximamente</small>
+                    </div>
                 </div>
 
             </nav>
@@ -468,7 +488,7 @@ barra superior
 
                 <button type="button" class="marca" aria-label="PkStore, ir al inicio" onclick="InicioBtn()">
                     <canvas class="ico" data-icono="logo" data-tamano="30" aria-hidden="true"></canvas>
-                    <span class="marca-texto">PkStore</span>
+                    <span class="marca-texto">PkStore 2.0</span>
                 </button>
 
                 <div class="buscador-caja">
@@ -482,6 +502,7 @@ barra superior
                         autocomplete="off"
                         oninput="BuscarInput()"
                     >
+                    <span class="buscador-atajo" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
                     <button type="button" class="icono-btn buscador-cerrar" aria-label="cerrar la búsqueda" onclick="CerrarBuscador()">
                         <canvas class="ico" data-icono="cerrar" data-tamano="20" aria-hidden="true"></canvas>
                     </button>
@@ -494,6 +515,12 @@ barra superior
 
                     <button type="button" class="icono-btn descargas-btn" aria-label="descargas" data-pantalla="DvDescargas" onclick="DescargasBtn()">
                         <canvas class="ico" data-icono="descargas" data-tamano="24" aria-hidden="true"></canvas>
+                    </button>
+
+                    <button type="button" class="cuenta-top" id="CuentaTop" aria-label="abrir mi cuenta" onclick="AbrirCuenta()">
+                        <span id="CuentaTopAvatar" class="avatar chico"></span>
+                        <span class="cuenta-top-texto"><strong id="CuentaTopNombre">Mi cuenta</strong><small id="CuentaTopCorreo">Inicia sesión</small></span>
+                        <canvas class="ico cuenta-top-flecha" data-icono="flecha" data-tamano="16" aria-hidden="true"></canvas>
                     </button>
                 </div>
             </header>
@@ -510,39 +537,98 @@ inicio
 ------------------------------------>
                 <section class="pantalla" id="DvInicio">
 
-                    <div class="hero">
-                        <div class="hero-texto">
-                            <span class="hero-etiqueta">PkStore</span>
-                            <h1>Descubre y comparte</h1>
-                            <p>Apps, páginas web y mini juegos en un solo lugar.</p>
+                    <div class="inicio-layout">
+                        <div class="inicio-principal">
+                            <div class="hero" id="InicioHero" aria-live="polite">
+                                <div class="hero-imagen" id="HeroImagen" aria-hidden="true"></div>
+                                <div class="hero-capa"></div>
+                                <div class="hero-texto">
+                                    <span class="hero-etiqueta" id="HeroEtiqueta">PkStore</span>
+                                    <h1 id="HeroTitulo">Descubre y comparte</h1>
+                                    <p id="HeroDescripcion">Apps, páginas web y mini juegos en un solo lugar.</p>
+                                    <button type="button" class="btn azul chico hero-btn" id="HeroAccion" onclick="HeroAbrir()">
+                                        <span>Explorar ahora</span>
+                                        <canvas class="ico" data-icono="flecha" data-tamano="18" aria-hidden="true"></canvas>
+                                    </button>
+                                </div>
+                                <div class="hero-puntos" id="HeroPuntos" aria-label="diapositivas del inicio"></div>
+                            </div>
+
+                            <div class="atajos">
+                                <button type="button" class="atajo" onclick="ApkBtn()">
+                                    <span class="atajo-icono"><canvas class="ico" data-icono="apps" data-tamano="24" aria-hidden="true"></canvas></span>
+                                    <span>Apps</span>
+                                </button>
+                                <button type="button" class="atajo" onclick="PaginasBtn()" aria-label="Páginas web" title="Páginas web">
+                                    <span class="atajo-icono"><canvas class="ico" data-icono="web" data-tamano="24" aria-hidden="true"></canvas></span>
+                                    <span>Web</span>
+                                </button>
+                                <button type="button" class="atajo" onclick="DevsBtn()">
+                                    <span class="atajo-icono"><canvas class="ico" data-icono="desarrollador" data-tamano="24" aria-hidden="true"></canvas></span>
+                                    <span>Devs</span>
+                                </button>
+                                <button type="button" class="atajo" onclick="MinijuegosBtn()">
+                                    <span class="atajo-icono"><canvas class="ico" data-icono="juegos" data-tamano="24" aria-hidden="true"></canvas></span>
+                                    <span>Juegos</span>
+                                </button>
+                            </div>
+
+                            <div id="InicioFilas"></div>
                         </div>
-                        <button type="button" class="btn azul chico hero-btn" onclick="DevsBtn()">
-                            <canvas class="ico" data-icono="desarrollador" data-tamano="18" aria-hidden="true"></canvas>
-                            <span>Publica en Devs</span>
-                        </button>
+
+                        <aside class="inicio-lado" aria-label="resumen de cuenta y novedades">
+                            <section class="inicio-widget cuenta-widget">
+                                <div class="inicio-widget-cab">
+                                    <h2>Mi cuenta</h2>
+                                    <button type="button" class="enlace" onclick="AbrirCuenta()">Ver perfil <canvas class="ico" data-icono="flecha" data-tamano="16" aria-hidden="true"></canvas></button>
+                                </div>
+                                <div class="inicio-perfil">
+                                    <span id="InicioAvatar" class="avatar inicio-avatar"></span>
+                                    <div><strong id="InicioNombre">Inicia sesión</strong><small id="InicioCorreo">para ver tu perfil</small></div>
+                                </div>
+                                <div class="inicio-resumen" id="InicioResumen" hidden>
+                                    <div><strong id="InicioPublicadas">0</strong><span>Publicaciones</span></div>
+                                    <div><strong id="InicioLogros">0</strong><span>Logros</span></div>
+                                </div>
+                                <button type="button" class="btn azul chico ancho" id="InicioCuentaAccion" onclick="AbrirCuenta()">Gestionar cuenta</button>
+                            </section>
+
+                            <section class="inicio-widget tiempo-widget">
+                                <div class="inicio-widget-cab"><h2><canvas class="ico" data-icono="reloj" data-tamano="20" aria-hidden="true"></canvas>Tu tiempo</h2></div>
+                                <strong id="InicioTiempo">—</strong>
+                                <span id="InicioTiempoDetalle">El tiempo aparecerá con tu cuenta activa.</span>
+                            </section>
+
+                            <section class="inicio-widget novedades-widget">
+                                <div class="inicio-widget-cab">
+                                    <h2><canvas class="ico" data-icono="actualizaciones" data-tamano="20" aria-hidden="true"></canvas>Novedades</h2>
+                                    <button type="button" class="enlace" onclick="AbrirActualizaciones()">Ver todas <canvas class="ico" data-icono="flecha" data-tamano="16" aria-hidden="true"></canvas></button>
+                                </div>
+                                <div id="InicioNovedades"></div>
+                            </section>
+                        </aside>
                     </div>
 
-                    <div class="atajos">
-                        <button type="button" class="atajo" onclick="ApkBtn()">
-                            <span class="atajo-icono"><canvas class="ico" data-icono="apps" data-tamano="24" aria-hidden="true"></canvas></span>
-                            <span>Apps</span>
-                        </button>
-                        <button type="button" class="atajo" onclick="MinijuegosBtn()">
-                            <span class="atajo-icono"><canvas class="ico" data-icono="juegos" data-tamano="24" aria-hidden="true"></canvas></span>
-                            <span>Juegos</span>
-                        </button>
-                        <button type="button" class="atajo" onclick="PaginasBtn()">
-                            <span class="atajo-icono"><canvas class="ico" data-icono="web" data-tamano="24" aria-hidden="true"></canvas></span>
-                            <span>Páginas web</span>
-                        </button>
-                        <button type="button" class="atajo" onclick="DescargasBtn()">
-                            <span class="atajo-icono"><canvas class="ico" data-icono="descargas" data-tamano="24" aria-hidden="true"></canvas></span>
-                            <span>Descargas</span>
-                        </button>
+                </section>
+
+<!------------------------------------
+PK Studio (se carga solo al abrirlo)
+------------------------------------>
+                <section class="pantalla" id="DvPkStudio">
+                    <div class="pantalla-cab studio-cab">
+                        <div class="pantalla-cab-texto">
+                            <h1 class="titulo-pantalla">PK Studio</h1>
+                            <p class="nota">Crea páginas web y escenas 3D.</p>
+                        </div>
+                        <button type="button" class="btn chico" onclick="InicioBtn()">Volver al inicio</button>
                     </div>
-
-                    <div id="InicioFilas"></div>
-
+                    <div class="studio-marco-contenedor">
+                        <div class="studio-cargando" id="PkStudioCargando">
+                            <canvas class="ico" data-icono="cubo" data-tamano="30" aria-hidden="true"></canvas>
+                            <span>PK Studio se carga al abrir esta sección.</span>
+                        </div>
+                        <iframe id="PkStudioMarco" class="studio-marco" title="PK Studio" allow="clipboard-read; clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                    </div>
                 </section>
 
 <!------------------------------------
@@ -911,7 +997,7 @@ cuenta
                         </div>
                     </div>
 
-                    <div class="datos cuatro">
+                    <div class="datos perfil-estadisticas">
                         <div class="dato"><canvas class="ico dato-icono" data-icono="apps" data-tamano="20" aria-hidden="true"></canvas><strong id="DatoPublicadas">0</strong><span>publicadas</span></div>
                         <div class="dato"><canvas class="ico dato-icono" data-icono="estrella" data-tamano="20" data-color="--estrella" aria-hidden="true"></canvas><strong id="DatoCalificacion">—</strong><span>calificación</span></div>
                         <div class="dato"><canvas class="ico dato-icono" data-icono="descargas" data-tamano="20" aria-hidden="true"></canvas><strong id="DatoDescargas">0</strong><span>descargas de apks</span></div>
@@ -1735,11 +1821,6 @@ visor a pantalla completa
                     </div>
 
                     <div class="visor-controles">
-                        <span class="visor-reloj" title="tiempo de esta partida (sin contar la pausa)">
-                            <canvas class="ico" data-icono="reloj" data-tamano="16" aria-hidden="true"></canvas>
-                            <span id="VisorTiempo" class="visor-tiempo">0:00</span>
-                        </span>
-
                         <button type="button" id="BtnPausa" class="visor-boton acento" aria-label="pausa" title="pausa (Esc)" onclick="AlternarPausa()">
                             <canvas class="ico" data-icono="juego-pausa" data-tamano="20" aria-hidden="true"></canvas>
                         </button>
@@ -1758,6 +1839,37 @@ visor a pantalla completa
                         sandbox="allow-scripts allow-forms allow-popups allow-modals"
                         referrerpolicy="no-referrer"
                     ></iframe>
+
+                    <div class="visor-pk" id="VisorPk">
+                        <div class="visor-pk-menu" id="VisorPkMenu" hidden>
+                            <div class="visor-pk-cab">
+                                <span class="visor-pk-logo">pk</span>
+                                <div><strong>PkStore</strong><small>Controles del visor</small></div>
+                                <button type="button" class="icono-btn" aria-label="cerrar menú del visor" onclick="AlternarMenuVisor(false)">
+                                    <canvas class="ico" data-icono="cerrar" data-tamano="18" aria-hidden="true"></canvas>
+                                </button>
+                            </div>
+                            <button type="button" class="visor-pk-opcion" data-pantalla-completa onclick="AlternarPantallaCompleta()">
+                                <canvas class="ico" data-icono="expandir" data-tamano="20" aria-hidden="true"></canvas><span>Pantalla completa</span>
+                            </button>
+                            <button type="button" id="VisorPkPausa" class="visor-pk-opcion visor-pk-pausa" aria-label="pausa" onclick="AlternarPausa()">
+                                <canvas class="ico" data-icono="juego-pausa" data-tamano="20" aria-hidden="true"></canvas><span>Pausar / continuar</span>
+                            </button>
+                            <div class="visor-pk-opcion visor-pk-tiempo visor-pk-solo-juego">
+                                <canvas class="ico" data-icono="reloj" data-tamano="20" aria-hidden="true"></canvas><span>Tiempo de partida</span><strong id="VisorTiempo">0:00</strong>
+                            </div>
+                            <div class="visor-pk-temas">
+                                <span><canvas class="ico" data-icono="paleta" data-tamano="20" aria-hidden="true"></canvas>Cambiar tema</span>
+                                <div id="VisorTemas" class="visor-pk-colores"></div>
+                            </div>
+                            <button type="button" class="visor-pk-opcion peligro" onclick="CerrarVisor()">
+                                <canvas class="ico" data-icono="salir" data-tamano="20" aria-hidden="true"></canvas><span>Cerrar visor</span>
+                            </button>
+                        </div>
+                        <button type="button" class="visor-pk-fab" id="VisorPkFab" aria-label="abrir controles del visor" aria-expanded="false" title="Mover o abrir controles">
+                            <canvas class="ico" data-icono="logo" data-tamano="25" aria-hidden="true"></canvas>
+                        </button>
+                    </div>
 
                     <div id="VisorPausa" class="visor-pausa" hidden>
                         <div class="juego-pausa">

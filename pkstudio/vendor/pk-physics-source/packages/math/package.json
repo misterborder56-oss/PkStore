@@ -1,0 +1,22 @@
+{
+  "name": "@pk-physics/math",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vectores, cuaterniones y límites espaciales para PK Physics.",
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

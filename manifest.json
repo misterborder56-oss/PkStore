@@ -15,9 +15,9 @@
     "categories": ["games", "entertainment", "utilities"],
     "prefer_related_applications": false,
     "icons": [
-        { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icon-192.webp", "sizes": "192x192", "type": "image/webp", "purpose": "any" },
         { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-        { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
         { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
     ],
     "shortcuts": [
@@ -26,25 +26,25 @@
             "short_name": "Juegos",
             "description": "Abrir la sección de mini juegos",
             "url": "./?atajo=minijuegos",
-            "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [{ "src": "icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
         },
         {
             "name": "Publicar",
             "description": "Publicar una app, página o juego",
             "url": "./?atajo=publicar",
-            "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [{ "src": "icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
         },
         {
             "name": "Descargas",
             "description": "Ver lo que guardaste en el dispositivo",
             "url": "./?atajo=descargas",
-            "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [{ "src": "icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
         },
         {
             "name": "Soporte",
             "description": "Preguntas frecuentes y mensajes al equipo",
             "url": "./?atajo=soporte",
-            "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [{ "src": "icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
         }
     ]
 }

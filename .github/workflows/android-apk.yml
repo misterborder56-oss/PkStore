@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - pkstore-2.0
 
 permissions:
   contents: read
@@ -43,18 +44,59 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Construir y probar PK Physics
+        run: |
+          npm run build:physics
+          npm run build:studio-runtime
+          npm test
+
+      - name: Sincronizar fuentes web con www
+        run: npm run sync:www
+
       - name: Sincronizar Capacitor
         run: npx cap sync android
 
-      - name: Compilar APK
+      - name: Preparar firma de versión
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$GITHUB_WORKSPACE/android/app/release-key.jks"
+            echo "ANDROID_KEYSTORE_PATH=$GITHUB_WORKSPACE/android/app/release-key.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "HAS_SIGNING=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_SIGNING=false" >> "$GITHUB_ENV"
+            echo "No se configuró una keystore estable; se generará un APK debug que no garantiza actualizar una instalación existente." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Compilar APK firmado o de desarrollo
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew --no-daemon assembleDebug
+          if [ "$HAS_SIGNING" = "true" ]; then
+            ./gradlew --no-daemon assembleRelease
+          else
+            ./gradlew --no-daemon assembleDebug
+          fi
 
-      - name: Guardar APK
+      - name: Guardar APK firmado
+        if: ${{ env.HAS_SIGNING == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: PkStore-APK
+          name: PkStore-2.0-APK-firmado
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Guardar APK de desarrollo
+        if: ${{ env.HAS_SIGNING != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PkStore-2.0-APK-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

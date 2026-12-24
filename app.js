@@ -30,7 +30,8 @@ const PANTALLAS_TIENDA = [
     "DvDev",
     "DvDevs",
     "DvEnlace",
-    "DvVisor"
+    "DvVisor",
+    "DvPkStudio"
 ];
 
 /* CERRAR TODO */
@@ -126,6 +127,13 @@ function CerrarMenu() {
 /* Esc cierra el menú lateral */
 document.addEventListener("keydown", evento => {
     if (evento.key === "Escape" && document.getElementById("Menu").classList.contains("abierto")) CerrarMenu();
+});
+
+document.addEventListener("keydown", evento => {
+    if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "k") {
+        evento.preventDefault();
+        AbrirBuscador();
+    }
 });
 
 
@@ -254,6 +262,21 @@ function AbrirRecuperar() {
 function AbrirCuenta() {
     ir("DvCuenta");
     mostrarCuenta();
+}
+
+/* PK Studio pesa cerca de 850 KB, así que su documento se pide solo al abrirlo. */
+function AbrirPkStudio() {
+    ir("DvPkStudio");
+    const marco = document.getElementById("PkStudioMarco");
+    const cargando = document.getElementById("PkStudioCargando");
+
+    if (!marco.dataset.cargado) {
+        marco.addEventListener("load", () => {
+            marco.dataset.cargado = "true";
+            cargando.hidden = true;
+        }, { once: true });
+        marco.src = new URL("pkstudio/index.html", document.baseURI).href;
+    }
 }
 
 /* actualizaciones */
@@ -583,12 +606,19 @@ function iniciarSesion(perfil) {
 /* foto, nombre y estado de la sesión arriba del panel lateral */
 function actualizarMenuUsuario() {
     let estado = document.getElementById("MenuEstado");
+    let avatarTop = document.getElementById("CuentaTopAvatar");
+    let nombreTop = document.getElementById("CuentaTopNombre");
+    let correoTop = document.getElementById("CuentaTopCorreo");
 
     if (!usuario) {
         ponerAvatar(document.getElementById("MenuAvatar"), "?", null);
         document.getElementById("MenuNombre").textContent = "sin conexión";
         estado.textContent = navigator.onLine ? "sin sesión" : "sin internet: solo tus descargas";
         estado.dataset.estado = "fuera";
+        ponerAvatar(avatarTop, "?", null);
+        nombreTop.textContent = "Mi cuenta";
+        correoTop.textContent = navigator.onLine ? "Inicia sesión" : "Sin conexión";
+        actualizarPanelInicio();
         return;
     }
 
@@ -598,6 +628,10 @@ function actualizarMenuUsuario() {
     if (!navigator.onLine) estado.textContent = "sesión iniciada · sin internet";
     else estado.textContent = Datos.modo === "nube" ? "sesión iniciada" : "sesión iniciada · en este dispositivo";
     estado.dataset.estado = navigator.onLine ? "activa" : "fuera";
+    ponerAvatar(avatarTop, usuario.nombre, usuario.foto);
+    nombreTop.textContent = usuario.nombre;
+    correoTop.textContent = usuario.email;
+    actualizarPanelInicio();
 }
 
 async function RegistrarBtn() {
@@ -1111,30 +1145,153 @@ function crearFila(titulo, lista, verTodo, icono) {
     return bloque;
 }
 
-/* pantalla de inicio: filas como en una tienda */
-function pintarInicio() {
-    let contenedor = document.getElementById("InicioFilas");
+let heroActual = null;
+let heroIndice = 0;
 
-    if (!apksCache.length) {
-        contenedor.replaceChildren(crear("p", "vacio",
-            "Aún no hay nada publicado. Entra a Devs y toca Publicar para subir lo primero."));
+/* Carrusel construido solo con publicaciones reales; si está vacío, muestra una invitación neutra. */
+function pintarHero() {
+    const imagen = document.getElementById("HeroImagen");
+    const etiqueta = document.getElementById("HeroEtiqueta");
+    const titulo = document.getElementById("HeroTitulo");
+    const descripcion = document.getElementById("HeroDescripcion");
+    const accion = document.getElementById("HeroAccion");
+    const puntos = document.getElementById("HeroPuntos");
+    const candidatas = apksCache.slice().sort((a, b) => (b.descargas || 0) - (a.descargas || 0));
+    const slides = candidatas.slice(0, 4);
+
+    if (!slides.length) {
+        heroActual = null;
+        const arte = crear("div", "hero-arte");
+        arte.append(crearIconoUI("juegos", 190));
+        imagen.replaceChildren(arte);
+        etiqueta.textContent = "PkStore";
+        titulo.textContent = "Descubre y comparte";
+        descripcion.textContent = "Apps, páginas web y mini juegos en un solo lugar.";
+        accion.querySelector("span").textContent = "Explorar ahora";
+        puntos.replaceChildren();
         return;
     }
 
-    let masVisitas = (a, b) => b.descargas - a.descargas;
+    heroIndice = heroIndice % slides.length;
+    heroActual = slides[heroIndice];
+    etiqueta.textContent = nombreTipo(heroActual);
+    titulo.textContent = heroActual.nombre;
+    descripcion.textContent = heroActual.descripcion || ("Publicado por " + heroActual.autor);
+    accion.querySelector("span").textContent = "Ver publicación";
+    imagen.replaceChildren();
 
-    /* título, lista, a dónde lleva "ver todo" e icono */
-    let secciones = [
-        ["Mejor calificadas", apksCache.filter(a => a.votos).sort((a, b) => b.promedio - a.promedio || b.votos - a.votos), () => Filtrar("todo"), "estrella"],
-        ["Apps más descargadas", apksCache.filter(a => a.tipo === "archivo" && a.descargas).sort(masVisitas), () => Filtrar("archivo"), "descargas"],
-        ["Páginas más visitadas", apksCache.filter(a => a.tipo !== "archivo" && !esMinijuego(a) && a.descargas).sort(masVisitas), () => Filtrar("web"), "web"],
-        ["Mini juegos", apksCache.filter(esMinijuego).sort(masVisitas), () => MinijuegosBtn(), "juegos"],
-        ["Nuevas", apksCache.slice(), () => Filtrar("todo"), "actualizaciones"]
+    if (heroActual.fotoUrl) {
+        const foto = crear("img", "hero-foto");
+        foto.src = heroActual.fotoUrl;
+        foto.alt = "";
+        foto.decoding = "async";
+        imagen.append(foto);
+    }
+
+    puntos.replaceChildren(...slides.map((apk, indice) => {
+        const boton = crear("button", "hero-punto" + (indice === heroIndice ? " activo" : ""));
+        boton.type = "button";
+        boton.setAttribute("aria-label", "Mostrar " + apk.nombre);
+        boton.setAttribute("aria-pressed", String(indice === heroIndice));
+        boton.addEventListener("click", () => { heroIndice = indice; pintarHero(); });
+        return boton;
+    }));
+}
+
+function HeroAbrir() {
+    if (heroActual) abrirDetalle(heroActual.id);
+    else Filtrar("todo");
+}
+
+/* pantalla de inicio: contenido ordenado a partir de datos reales de PkStore */
+function pintarInicio() {
+    const contenedor = document.getElementById("InicioFilas");
+    pintarHero();
+    pintarNovedadesInicio();
+
+    if (!apksCache.length) {
+        const bloque = crear("section", "inicio-vacio");
+        bloque.append(crear("h2", "bloque-titulo", "Publicaciones"), crear("p", "vacio",
+            "Aún no hay publicaciones. Cuando se publique una, aparecerá aquí."));
+        contenedor.replaceChildren(bloque);
+        return;
+    }
+
+    const populares = (a, b) => (b.descargas || 0) - (a.descargas || 0);
+    const recientes = apksCache.slice().sort((a, b) =>
+        Math.max(b.actualizado || 0, b.fecha || 0) - Math.max(a.actualizado || 0, a.fecha || 0));
+    const apps = apksCache.filter(a => a.tipo === "archivo").sort(populares);
+    const juegos = apksCache.filter(esMinijuego).sort(populares);
+    const paginas = apksCache.filter(a => a.tipo !== "archivo" && !esMinijuego(a)).sort(populares);
+    const secciones = [
+        ["Aplicaciones destacadas", apps, () => Filtrar("archivo"), "apps"],
+        ["Juegos populares", juegos, () => MinijuegosBtn(), "juegos"],
+        ["Páginas web populares", paginas, () => Filtrar("web"), "web"],
+        ["Novedades", recientes, () => Filtrar("todo"), "actualizaciones"]
     ];
 
     contenedor.replaceChildren(...secciones
         .filter(([, lista]) => lista.length)
-        .map(([titulo, lista, verTodo, icono]) => crearFila(titulo, lista, verTodo, icono)));
+        .map(([nombre, lista, verTodo, icono]) => crearFila(nombre, lista, verTodo, icono)));
+}
+
+function pintarNovedadesInicio() {
+    const lista = document.getElementById("InicioNovedades");
+    const actual = ACTUALIZACIONES[0];
+
+    if (!actual) {
+        lista.replaceChildren(crear("p", "nota", "No hay novedades para mostrar."));
+        return;
+    }
+
+    lista.replaceChildren(...actual.cambios.slice(0, 3).map((cambio, indice) => {
+        const fila = crear("div", "inicio-novedad");
+        const icono = crear("span", "inicio-novedad-icono");
+        icono.append(crearIconoUI(indice === 0 ? "actualizaciones" : "estrella", 18));
+        fila.append(icono, crear("span", "", cambio));
+        return fila;
+    }));
+}
+
+async function actualizarPanelInicio() {
+    const perfil = document.getElementById("InicioAvatar");
+    const resumen = document.getElementById("InicioResumen");
+    if (!perfil || !resumen) return;
+
+    if (!usuario) {
+        ponerAvatar(perfil, "?", null);
+        document.getElementById("InicioNombre").textContent = "Inicia sesión";
+        document.getElementById("InicioCorreo").textContent = "para ver tu perfil";
+        document.getElementById("InicioCuentaAccion").textContent = "Abrir mi cuenta";
+        document.getElementById("InicioTiempo").textContent = "—";
+        document.getElementById("InicioTiempoDetalle").textContent = "El tiempo aparecerá con tu cuenta activa.";
+        resumen.hidden = true;
+        return;
+    }
+
+    const id = usuario.id;
+    ponerAvatar(perfil, usuario.nombre, usuario.foto);
+    document.getElementById("InicioNombre").textContent = usuario.nombre;
+    document.getElementById("InicioCorreo").textContent = usuario.email;
+    document.getElementById("InicioCuentaAccion").textContent = "Gestionar cuenta";
+    resumen.hidden = false;
+    const mias = apksCache.filter(a => a.autorId === id);
+    document.getElementById("InicioPublicadas").textContent = mias.length;
+    document.getElementById("InicioLogros").textContent = "…";
+
+    try {
+        const [logros, tiempos] = await Promise.all([Datos.contarMisLogros(usuario), tiemposActuales()]);
+        if (!usuario || usuario.id !== id) return;
+        document.getElementById("InicioLogros").textContent = logros;
+        const total = tiempos.apks + tiempos.paginas + tiempos.minijuegos;
+        document.getElementById("InicioTiempo").textContent = formatoTiempo(total);
+        document.getElementById("InicioTiempoDetalle").textContent =
+            formatoTiempo(tiempos.apks) + " en apps · " + formatoTiempo(tiempos.paginas) + " en páginas · " + formatoTiempo(tiempos.minijuegos) + " en juegos";
+    } catch (error) {
+        document.getElementById("InicioLogros").textContent = "—";
+        document.getElementById("InicioTiempo").textContent = "—";
+        document.getElementById("InicioTiempoDetalle").textContent = "No se pudieron cargar tus estadísticas.";
+    }
 }
 
 /* dibuja la lista aplicando el filtro y el buscador */
@@ -1177,6 +1334,7 @@ async function mostrarApks() {
     }
 
     pintarInicio();
+    actualizarPanelInicio();
     pintarApks();
     pintarMinijuegos();
 }
@@ -2144,7 +2302,99 @@ function prepararModoVisor() {
     document.getElementById("VisorSubtitulo").textContent = juego ? "Mini juego" : "Archivo HTML";
     document.getElementById("VisorCerrar").setAttribute("aria-label", juego ? "salir del juego" : "cerrar el visor");
     if (insignia) insignia.dataset.icono = juego ? "juegos" : "navegador";
+    document.getElementById("VisorPkPausa").hidden = !juego;
+    document.querySelectorAll(".visor-pk-solo-juego").forEach(elemento => { elemento.hidden = !juego; });
 }
+
+function pintarTemasVisor() {
+    const colores = document.getElementById("VisorTemas");
+    if (!colores) return;
+
+    colores.replaceChildren(...TEMAS.map(tema => {
+        const boton = crear("button", "visor-pk-color");
+        boton.type = "button";
+        boton.title = tema.nombre;
+        boton.setAttribute("aria-label", "Cambiar al tema " + tema.nombre);
+        boton.style.setProperty("--tema-color", tema.colores[2]);
+        boton.setAttribute("aria-pressed", String((localStorage.getItem("temas") || "oscuro") === tema.id));
+        boton.addEventListener("click", () => {
+            ElegirTema(tema.id);
+            colores.querySelectorAll(".visor-pk-color").forEach(x => x.setAttribute("aria-pressed", String(x === boton)));
+        });
+        return boton;
+    }));
+}
+
+function AlternarMenuVisor(abrir) {
+    const menu = document.getElementById("VisorPkMenu");
+    const fab = document.getElementById("VisorPkFab");
+    const visible = typeof abrir === "boolean" ? abrir : menu.hidden;
+    menu.hidden = !visible;
+    fab.setAttribute("aria-expanded", String(visible));
+    if (visible) pintarTemasVisor();
+}
+
+function inicializarVisorFlotante() {
+    const contenedor = document.getElementById("VisorPk");
+    const fab = document.getElementById("VisorPkFab");
+    if (!contenedor || !fab) return;
+
+    try {
+        const guardada = JSON.parse(localStorage.getItem("pkstore-visor-fab") || "null");
+        if (guardada && Number.isFinite(guardada.x) && Number.isFinite(guardada.y)) {
+            contenedor.style.left = guardada.x + "px";
+            contenedor.style.top = guardada.y + "px";
+            contenedor.style.right = "auto";
+            contenedor.style.bottom = "auto";
+        }
+    } catch (error) {}
+
+    let inicio = null;
+    let movido = false;
+    let ignorarClick = false;
+
+    fab.addEventListener("pointerdown", evento => {
+        if (evento.button !== 0) return;
+        const caja = contenedor.getBoundingClientRect();
+        inicio = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, left: caja.left, top: caja.top };
+        movido = false;
+        fab.setPointerCapture(evento.pointerId);
+    });
+    fab.addEventListener("pointermove", evento => {
+        if (!inicio || inicio.id !== evento.pointerId) return;
+        const dx = evento.clientX - inicio.x;
+        const dy = evento.clientY - inicio.y;
+        if (!movido && Math.hypot(dx, dy) < 7) return;
+        movido = true;
+        evento.preventDefault();
+        const x = Math.max(8, Math.min(window.innerWidth - contenedor.offsetWidth - 8, inicio.left + dx));
+        const y = Math.max(8, Math.min(window.innerHeight - contenedor.offsetHeight - 8, inicio.top + dy));
+        contenedor.style.left = x + "px";
+        contenedor.style.top = y + "px";
+        contenedor.style.right = "auto";
+        contenedor.style.bottom = "auto";
+    });
+    const terminar = evento => {
+        if (!inicio || inicio.id !== evento.pointerId) return;
+        if (movido) {
+            localStorage.setItem("pkstore-visor-fab", JSON.stringify({
+                x: contenedor.offsetLeft,
+                y: contenedor.offsetTop
+            }));
+            ignorarClick = true;
+            setTimeout(() => { ignorarClick = false; }, 0);
+        }
+        inicio = null;
+    };
+    fab.addEventListener("pointerup", terminar);
+    fab.addEventListener("pointercancel", terminar);
+    fab.addEventListener("click", () => {
+        if (ignorarClick) return;
+        AlternarMenuVisor();
+    });
+}
+
+inicializarVisorFlotante();
 
 function pausarVisor() {
     /* los archivos HTML no tienen pausa */
@@ -2164,6 +2414,9 @@ function pausarVisor() {
     document.getElementById("VisorPausa").hidden = false;
     ponerBoton(document.getElementById("BtnPausa"), "juego-seguir");
     document.getElementById("BtnPausa").setAttribute("aria-label", "seguir");
+    document.getElementById("VisorPkPausa").querySelector("span").textContent = "Continuar";
+    ponerBoton(document.getElementById("VisorPkPausa"), "juego-seguir");
+    document.getElementById("VisorPkPausa").setAttribute("aria-label", "continuar");
 }
 
 function seguirVisor() {
@@ -2172,6 +2425,9 @@ function seguirVisor() {
     document.getElementById("VisorPausa").hidden = true;
     ponerBoton(document.getElementById("BtnPausa"), "juego-pausa");
     document.getElementById("BtnPausa").setAttribute("aria-label", "pausa");
+    document.getElementById("VisorPkPausa").querySelector("span").textContent = "Pausar / continuar";
+    ponerBoton(document.getElementById("VisorPkPausa"), "juego-pausa");
+    document.getElementById("VisorPkPausa").setAttribute("aria-label", "pausa");
 }
 
 function AlternarPausa() {
@@ -2335,6 +2591,7 @@ function terminarVisor() {
     cargaVisor++;
     seguirVisor();
     document.getElementById("VisorMarco").srcdoc = "";
+    AlternarMenuVisor(false);
     document.body.style.overflow = "";
 
     if (document.fullscreenElement) document.exitFullscreen();
