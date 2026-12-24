@@ -84,6 +84,29 @@ function traducirErrorAuth(error) {
     return error.message;
 }
 
+/* Limpia los errores OAuth del callback antes de volver a mostrar la app. */
+function leerErrorOAuthRetorno(url) {
+    const fragmento = new URLSearchParams(url.hash.replace(/^#/, ""));
+    const error = url.searchParams.get("error") || fragmento.get("error");
+    if (!error) return null;
+
+    const codigo = url.searchParams.get("error_code") || fragmento.get("error_code") || "";
+    const descripcion = url.searchParams.get("error_description") || fragmento.get("error_description") || "";
+    [url.searchParams, fragmento].forEach(parametros => {
+        ["error", "error_code", "error_description", "state"].forEach(clave => parametros.delete(clave));
+    });
+
+    url.hash = fragmento.toString();
+    window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+    try { localStorage.removeItem("pkstore_google_terminos_pendientes"); } catch (_) {}
+
+    if (codigo === "unexpected_failure" && /unable to exchange external code/i.test(descripcion)) {
+        return "Supabase rechazó la credencial de Google. Actualiza el Client Secret del proveedor Google en Authentication → Sign In / Providers y verifica que corresponda al Client ID vigente de Google Cloud.";
+    }
+    if (error === "access_denied") return "Se canceló el inicio de sesión con Google.";
+    return "Google no pudo completar el inicio de sesión" + (codigo ? " (" + codigo + ")" : "") + ". Inténtalo otra vez.";
+}
+
 /* para comparar códigos sin importar guiones, espacios ni mayúsculas */
 function limpiarCodigo(texto) {
     return String(texto || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -813,6 +836,8 @@ function crearDatosSupabase() {
             /* En el retorno OAuth, intercambia explícitamente ?code= por la sesión PKCE.
                Esto evita enviar al usuario al registro antes de guardar la sesión. */
             const url = new URL(window.location.href);
+            const errorOAuth = leerErrorOAuthRetorno(url);
+            if (errorOAuth) throw new Error(errorOAuth);
             const authCode = url.searchParams.get("code");
 
             if (authCode) {

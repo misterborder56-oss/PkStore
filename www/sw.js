@@ -3,7 +3,7 @@
 //////////////////////////////
 
 /* sube el número cuando cambies archivos para renovar la copia guardada */
-const CACHE = "pkStore-v18";
+const CACHE = "pkStore-v19";
 
 /* rutas relativas: funcionan también en https://usuario.github.io/PkStore/ */
 const ARCHIVOS = [
@@ -30,7 +30,7 @@ const LIBRERIA = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist
 self.addEventListener("install", evento => {
     evento.waitUntil(
         caches.open(CACHE).then(cache => Promise.all(
-            ARCHIVOS.map(archivo => cache.add(archivo).catch(() => console.log("no se guardó", archivo)))
+            ARCHIVOS.map(archivo => cache.add(new Request(new URL(archivo, self.registration.scope), { cache: "reload" })).catch(() => console.log("no se guardó", archivo)))
                 .concat(fetch(LIBRERIA, { mode: "no-cors" })
                     .then(respuesta => cache.put(LIBRERIA, respuesta))
                     .catch(() => console.log("no se guardó la librería")))
@@ -56,7 +56,7 @@ self.addEventListener("fetch", evento => {
     if (pedido.method !== "GET" || (!propia && pedido.url !== LIBRERIA)) return;
 
     evento.respondWith(
-        fetch(pedido)
+        fetch(pedido, { cache: "no-cache" })
             .then(respuesta => {
                 if (respuesta.ok || respuesta.type === "opaque") {
                     const copia = respuesta.clone();
