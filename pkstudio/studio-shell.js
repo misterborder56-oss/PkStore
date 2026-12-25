@@ -105,7 +105,6 @@
   studioTabs.innerHTML = `<button type="button" class="active pk-tab-html" data-studio-mode="design">${icon("file")}<span>Diseño visual</span></button><button type="button" data-studio-open-code>${icon("code")}<span>Código</span></button><button type="button" class="pk-tab-scene" data-studio-open3d>${icon("cube")}<span>Escena 3D</span></button>`;
   center.insertAdjacentElement("afterbegin", studioTabs);
   const stageBox = $("#stagebox", center);
-  const canvas = $("#canvas", stageBox || center);
   const editorToolbar = $("#bar");
   if (editorToolbar && stageBox) stageBox.append(editorToolbar);
   // Place floating controls in the stage's coordinate space. The core editor
@@ -117,17 +116,6 @@
   const stage = $("#stage", stageBox || center);
   const zoomControls = $("#zoomw", stageBox || center);
   if (stage && zoomControls) zoomControls.style.top = `${stage.offsetTop + stage.offsetHeight - 44}px`;
-  stageBox?.insertAdjacentHTML("afterbegin", `<div id="pkstudioViewportBadge">Vista del proyecto</div>`);
-  stageBox?.insertAdjacentHTML("beforeend", `<section id="pkstudioWelcome" aria-label="Bienvenida a PK Studio">
-    <div class="pk-welcome-copy"><span class="pk-welcome-kicker">PK STUDIO 2.0 · ESPACIO CREATIVO</span><h1>Diseña tu próximo mundo.</h1><p>Construye páginas y experiencias 3D desde un solo lugar.</p><div class="pk-welcome-actions"><button class="pk-welcome-primary" type="button" data-studio-open3d>${icon("cube")}Abrir escena 3D</button><button type="button" data-studio-open-code>${icon("code")}Editar código</button></div><div class="pk-welcome-tip"><span>Atajo</span><kbd>Ctrl K</kbd><span>para buscar archivos del proyecto</span></div></div>
-    <div class="pk-welcome-art" aria-hidden="true"><svg viewBox="0 0 560 350" role="presentation"><defs><linearGradient id="pkSky" x2="0" y2="1"><stop stop-color="#178bff"/><stop offset="1" stop-color="#2039b9"/></linearGradient><linearGradient id="pkLand" x2="0" y2="1"><stop stop-color="#68e08b"/><stop offset="1" stop-color="#14834b"/></linearGradient><linearGradient id="pkRock" x2="0" y2="1"><stop stop-color="#ffab52"/><stop offset="1" stop-color="#bd4b2e"/></linearGradient></defs><rect x="8" y="8" width="544" height="334" rx="28" fill="url(#pkSky)"/><circle cx="428" cy="72" r="28" fill="#f7d67a" opacity=".9"/><path d="M35 158 120 89l77 68 68-86 86 88 64-54 98 81v119H35z" fill="#6cb6ff" opacity=".45"/><path d="M24 210 117 157l81 55 91-83 88 89 66-50 99 61v80H24z" fill="#194d9e" opacity=".72"/><path d="M48 205h167l-26 65H77z" fill="url(#pkRock)"/><path d="M48 193h167l-18 23H64z" fill="url(#pkLand)"/><path d="M246 243h206l-26 62H270z" fill="url(#pkRock)"/><path d="M246 229h206l-18 25H263z" fill="url(#pkLand)"/><path d="M346 172h122l-17 47H365z" fill="#a759ee"/><path d="M346 163h122l-12 17H356z" fill="#8b7bff"/><path d="M107 123h31v58h-31z" fill="#153c83"/><path d="M87 115h70v17H87z" fill="#33b8ff"/><path d="M309 192h25v36h-25z" fill="#ffd447"/><path d="M304 184h35v13h-35z" fill="#ff9e37"/><circle cx="229" cy="145" r="12" fill="#ffc938"/><circle cx="229" cy="145" r="7" fill="#ffeb89"/><circle cx="474" cy="123" r="11" fill="#ffc938"/><circle cx="474" cy="123" r="6" fill="#fff1a2"/><path d="m230 55 4 11 12 1-9 7 3 12-10-7-10 7 3-12-9-7 12-1z" fill="#d5f2ff"/><path d="M158 98q14-19 28 0M436 203q13-17 26 0" fill="none" stroke="#d9f1ff" stroke-width="8" stroke-linecap="round" opacity=".85"/></svg><span class="pk-art-chip">3D · FÍSICAS · PREVISUALIZACIÓN</span></div>
-  </section>`);
-  const updateWelcome = () => {
-    const hasContent = !!canvas?.querySelector(".el");
-    stageBox?.classList.toggle("pk-stage-has-content", hasContent);
-  };
-  updateWelcome();
-  if (canvas) new MutationObserver(updateWelcome).observe(canvas, { childList: true, subtree: true });
 
   inspector.id = "pkstudioInspector";
   inspector.insertAdjacentHTML("afterbegin", `<section class="pk-profile-card"><div class="pk-profile-head"><span class="pk-profile-icon">pk</span><div><strong>PK Studio 2.0</strong><small>Espacio de desarrollo</small></div></div><div class="pk-profile-status"><span class="pk-green-dot"></span><span data-studio-save-state>Guardado localmente</span></div></section>`);
