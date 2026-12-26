@@ -1,6 +1,8 @@
 # IceGloo
 
-IceGloo reemplaza la experiencia anterior de PkStore con una interfaz adaptable centrada en el acceso. Incluye inicio de sesión con correo y contraseña, registro, verificación por correo, recuperación de contraseña, cierre de sesión y una pantalla de bienvenida autenticada.
+IceGloo reemplaza la experiencia anterior de PkStore con una interfaz adaptable centrada en el acceso. Incluye inicio de sesión con correo y contraseña o Google OAuth, registro, verificación por correo, recuperación de contraseña, cierre de sesión y una pantalla de bienvenida autenticada.
+
+El botón **Continuar con Google** inicia OAuth con Supabase Auth. Para habilitarlo, configura Google en **Authentication → Sign In / Providers** de Supabase y permite la URL de IceGloo en **Authentication → URL Configuration → Redirect URLs**.
 
 ## Configuración de Supabase
 
