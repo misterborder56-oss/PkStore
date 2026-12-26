@@ -1,25 +1,27 @@
 # IceGloo
 
-IceGloo is a fresh, responsive sign-in experience for the existing Supabase project. It includes email/password sign-in, sign-up, email verification, password recovery, session-aware sign-out, and an authenticated welcome screen.
+IceGloo reemplaza la experiencia anterior de PkStore con una interfaz adaptable centrada en el acceso. Incluye inicio de sesión con correo y contraseña, registro, verificación por correo, recuperación de contraseña, cierre de sesión y una pantalla de bienvenida autenticada.
 
-## Supabase setup
+## Configuración de Supabase
 
-The app uses the project's public Supabase URL and **publishable** key from `config.js`. A publishable key is expected in a browser app. Never add a `service_role` key or a secret key to client files.
+La app utiliza la URL del proyecto y su clave **publishable** desde `config.js`. La clave publishable está hecha para aplicaciones de navegador. No añadas una clave `service_role` ni una clave secreta a archivos cliente.
 
-In Supabase Dashboard, add the deployed IceGloo URL to **Authentication → URL Configuration → Redirect URLs**. Email confirmation should stay enabled for sign-ups. The confirmation and recovery emails return to the current IceGloo page. Supabase Auth handles password hashing, email delivery, token refresh, and its server-side request limits; this app does not create a password table.
+En Supabase Dashboard, agrega la URL publicada de IceGloo a **Authentication → URL Configuration → Redirect URLs**. Mantén activada la confirmación de correo para las altas. Los enlaces de verificación y recuperación regresan a la página actual de IceGloo. Supabase Auth gestiona el hash de contraseñas, los correos, la renovación de tokens y los límites de solicitudes del servidor; IceGloo no crea una tabla de contraseñas.
 
-## Local preview
+## Vista local
 
-Serve this folder over HTTP, for example with `python -m http.server 4173`, then open `http://localhost:4173`. Browser authentication needs the Supabase project to allow that local URL as a redirect.
+Sirve esta carpeta por HTTP, por ejemplo con `python -m http.server 4173`, y abre `http://localhost:4173`. Para usar autenticación local, añade esa URL a las URLs permitidas de redirección en Supabase.
 
-## Session behavior
+## Sesiones
 
-Sessions use Supabase Auth's browser client. By default, the app keeps a session in the current browser tab; checking **Mantener sesión en este dispositivo** stores it across browser restarts. The app never stores the user's password. For a deployment that needs HttpOnly cookies and server-side route protection, add a server runtime and use `@supabase/ssr` before exposing protected data.
+Las sesiones usan el cliente de Supabase Auth para navegador. Por defecto, la sesión dura en la pestaña actual; al marcar **Mantener sesión en este dispositivo**, se conserva entre reinicios del navegador. La app nunca guarda la contraseña. Para proteger rutas del lado servidor con cookies HttpOnly, añade un runtime de servidor y usa `@supabase/ssr` antes de exponer datos protegidos.
 
-## Files
+## Archivos principales
 
-- `index.html`, `styles.css`, `app.js`: IceGloo experience and auth flows.
-- `config.js`: Supabase project URL and publishable key.
-- `assets/icegloo-icon-192.png` and `assets/icegloo-icon-512.png`: cropped app icons made from the image supplied for this redesign.
-- `sw.js`: caches only the static app shell; Supabase requests are left to the network.
+- `index.html`, `styles.css` y `app.js`: interfaz IceGloo y flujos de autenticación.
+- `config.js`: URL del proyecto Supabase y clave publishable.
+- `assets/icegloo-icon-192.png` y `assets/icegloo-icon-512.png`: iconos recortados desde la imagen que enviaste.
+- `assets/icon.png`: icono fuente para Capacitor.
+- `sw.js`: caché solo para los archivos estáticos; las solicitudes a Supabase usan la red.
+- `scripts/copy-www.mjs`: sincroniza los archivos de la web con `www/` para Capacitor.
 
