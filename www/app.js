@@ -175,6 +175,7 @@
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      byId("loginPassword").value = "";
       setStatus("Acceso confirmado.", "success");
     } catch (error) {
       setStatus(userFacingError(error, "login"), "error");
@@ -198,6 +199,7 @@
         options: { emailRedirectTo: redirectToCurrentPage() }
       });
       if (error) throw error;
+      byId("registerPassword").value = "";
       if (data.session) {
         setStatus("Tu cuenta está lista.", "success");
       } else {
@@ -243,6 +245,7 @@
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
+      byId("newPassword").value = "";
       recoveryMode = false;
       setStatus("");
       renderSession(currentSession);
@@ -324,6 +327,12 @@
       return;
     }
     const params = new URLSearchParams(window.location.search);
+    if (params.get("type") === "recovery" && !data.session) {
+      recoveryMode = false;
+      renderSession(null);
+      setStatus("El enlace de recuperación ya no es válido. Solicita uno nuevo.", "error");
+      return;
+    }
     if (params.get("type") === "recovery") recoveryMode = true;
     renderSession(data.session);
   }).catch(() => {
