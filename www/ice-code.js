@@ -75,6 +75,109 @@ button?.addEventListener("click", () => {
     setEditorMessage(message, tone);
   }
 
+  function setWorkspaceView(viewName) {
+    const views = {
+      dashboard: ["Dashboard", "Inicio", "Dashboard"],
+      spaces: ["Mis espacios", "Proyectos", "Mis espacios"],
+      code: ["Sección Código", "APKs", "Sección Código / APKs"],
+      apks: ["APKs y aplicaciones", "Android", "APKs y aplicaciones"],
+      repositories: ["Repositorios", "GitHub", "Repositorios"],
+      settings: ["Configuración", "Cuenta", "Configuración"]
+    };
+    const [section, detail, title] = views[viewName] || views.code;
+    for (const page of document.querySelectorAll(".app-page")) page.hidden = page.id !== `${viewName}Page`;
+    for (const button of document.querySelectorAll("[data-app-view]")) {
+      const selected = button.dataset.appView === viewName;
+      button.classList.toggle("is-active", selected);
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    byId("breadcrumbSection").textContent = section;
+    byId("breadcrumbDetail").textContent = detail;
+    byId("pageHeading").textContent = title;
+    if (viewName === "code") requestAnimationFrame(() => editor?.refresh());
+  }
+
+  function renderSpaceList() {
+    const list = byId("workspaceProjectsList");
+    list.replaceChildren();
+    if (!projects.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-spaces-copy";
+      empty.textContent = "Tus proyectos aparecerán aquí cuando crees uno en Ice Code.";
+      list.append(empty);
+      return;
+    }
+    for (const project of projects) {
+      const row = document.createElement("article");
+      row.className = "space-project-item";
+      const icon = document.createElement("span");
+      icon.textContent = "⌘";
+      const details = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = project.name || "Proyecto sin nombre";
+      const description = document.createElement("small");
+      description.textContent = `${Object.keys(project.files || {}).length} archivos · IceGloo Cloud`;
+      details.append(name, description);
+      const open = document.createElement("button");
+      open.type = "button";
+      open.textContent = "Abrir →";
+      open.addEventListener("click", async () => {
+        await openProject(project);
+        setWorkspaceView("code");
+      });
+      row.append(icon, details, open);
+      list.append(row);
+    }
+  }
+
+  async function searchWorkspace() {
+    const query = byId("workspaceSearch").value.trim().toLocaleLowerCase();
+    const status = byId("workspaceSearchStatus");
+    if (!query) {
+      status.textContent = "Escribe el nombre de un proyecto, archivo o palabra del código.";
+      byId("workspaceSearch").focus();
+      return;
+    }
+    for (const project of projects) {
+      if ((project.name || "").toLocaleLowerCase().includes(query)) {
+        await openProject(project);
+        setWorkspaceView("code");
+        status.textContent = `Proyecto abierto: ${project.name}`;
+        return;
+      }
+      for (const [fileName, content] of Object.entries(project.files || {})) {
+        const index = String(content).toLocaleLowerCase().indexOf(query);
+        if (fileName.toLocaleLowerCase().includes(query) || index >= 0) {
+          await openProject(project);
+          setWorkspaceView("code");
+          selectFile(fileName);
+          if (index >= 0 && editor) {
+            const before = String(content).slice(0, index).split("\n");
+            editor.setCursor({ line: before.length - 1, ch: before.at(-1).length });
+            editor.scrollIntoView(null, 100);
+          }
+          status.textContent = `Resultado en ${fileName} · ${project.name}`;
+          return;
+        }
+      }
+    }
+    status.textContent = `No se encontraron resultados para “${query}”.`;
+  }
+
+  async function copyActiveCode() {
+    if (!activeProject || !activeFile) return;
+    try {
+      await navigator.clipboard.writeText(editor?.getValue() ?? activeProject.files[activeFile] ?? "");
+      setEditorMessage("Código copiado", "success");
+      byId("copyCodeButton").querySelector("span").textContent = "Copiado";
+      setTimeout(() => { byId("copyCodeButton").querySelector("span").textContent = "Copiar código"; }, 1400);
+    } catch (error) {
+      setEditorMessage("No se pudo copiar el código", "error");
+      console.warn("Ice Code clipboard unavailable", error);
+    }
+  }
+
   function fileMode(fileName) {
     const extension = fileName.split(".").pop().toLowerCase();
     if (extension === "html" || extension === "htm") return { mode: "htmlmixed", label: "HTML" };
@@ -94,8 +197,12 @@ button?.addEventListener("click", () => {
     }
     if (activeProject) {
       select.value = activeProject.id;
-      byId("explorerProjectName").textContent = (activeProject.name || "MI SITIO").toLocaleUpperCase();
+      const name = activeProject.name || "MI SITIO";
+      byId("explorerProjectName").textContent = name.toLocaleUpperCase();
+      byId("heroProjectName").textContent = name;
+      byId("dashboardProjectName").textContent = name;
     }
+    renderSpaceList();
   }
 
   function renderFileTree() {
@@ -178,6 +285,7 @@ button?.addEventListener("click", () => {
       activeFile = openFiles[openFiles.length - 1];
       setEditorFile(activeFile);
       byId("activeLanguage").textContent = fileMode(activeFile).label;
+      byId("editorModeLabel").textContent = fileMode(activeFile).label;
     }
     renderTabs();
     renderFileTree();
@@ -191,6 +299,7 @@ button?.addEventListener("click", () => {
     renderTabs();
     const language = fileMode(fileName);
     byId("activeLanguage").textContent = language.label;
+    byId("editorModeLabel").textContent = language.label;
     if (editor) {
       setEditorFile(fileName);
       editor.focus();
@@ -334,6 +443,7 @@ button?.addEventListener("click", () => {
     renderFileTree();
     renderTabs();
     byId("activeLanguage").textContent = fileMode(activeFile).label;
+    byId("editorModeLabel").textContent = fileMode(activeFile).label;
     initializeEditor();
     if (editor) {
       setEditorFile(activeFile);
@@ -405,6 +515,7 @@ button?.addEventListener("click", () => {
     setEditorFile(cleanName);
     editor.focus();
     byId("activeLanguage").textContent = fileMode(cleanName).label;
+    byId("editorModeLabel").textContent = fileMode(cleanName).label;
     markDirty();
     return true;
   }
@@ -420,6 +531,7 @@ button?.addEventListener("click", () => {
     renderTabs();
     setEditorFile(activeFile);
     byId("activeLanguage").textContent = fileMode(activeFile).label;
+    byId("editorModeLabel").textContent = fileMode(activeFile).label;
     markDirty();
   }
 
@@ -506,6 +618,10 @@ button?.addEventListener("click", () => {
     userId = user.id;
     document.body.classList.add("workspace-active");
     byId("accountEmail").textContent = user.email || "Cuenta IceGloo";
+    byId("settingsAccountEmail").textContent = user.email || "Cuenta IceGloo";
+    const initials = (user.email || "IG").split("@")[0].replace(/[^a-z0-9]/gi, "").slice(0, 2).toLocaleUpperCase() || "IG";
+    for (const id of ["sidebarAvatar", "headerAvatar", "settingsAvatar"]) byId(id).textContent = initials;
+    setWorkspaceView("code");
     mountPromise = loadProjects().catch((error) => {
       setSaveState("No se pudieron cargar tus proyectos", "error");
       byId("accountStatus").textContent = "Comprueba la conexión de IceGloo e inténtalo de nuevo.";
@@ -546,6 +662,19 @@ button?.addEventListener("click", () => {
   });
   byId("newProjectButton").addEventListener("click", createProject);
   byId("saveProjectButton").addEventListener("click", saveProject);
+  byId("copyCodeButton").addEventListener("click", copyActiveCode);
+  for (const button of document.querySelectorAll("[data-app-view]")) {
+    button.addEventListener("click", () => setWorkspaceView(button.dataset.appView));
+  }
+  for (const button of document.querySelectorAll("[data-open-view]")) {
+    button.addEventListener("click", () => setWorkspaceView(button.dataset.openView));
+  }
+  byId("workspaceSearch").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      searchWorkspace().catch((error) => console.error("IceGloo workspace search failed", error));
+    }
+  });
   byId("previewToggleButton").addEventListener("click", () => togglePreview());
   byId("activityPreviewButton").addEventListener("click", () => togglePreview());
   byId("refreshPreviewButton").addEventListener("click", refreshPreview);
@@ -562,6 +691,8 @@ button?.addEventListener("click", () => {
     if (!activeProject) return;
     activeProject.name = byId("projectNameInput").value;
     byId("explorerProjectName").textContent = activeProject.name.trim().toLocaleUpperCase() || "MI SITIO";
+    byId("heroProjectName").textContent = activeProject.name.trim() || "Proyecto sin nombre";
+    byId("dashboardProjectName").textContent = activeProject.name.trim() || "Proyecto sin nombre";
     const option = byId("projectSelect").selectedOptions[0];
     if (option) option.textContent = activeProject.name.trim() || "Proyecto sin nombre";
     markDirty();
