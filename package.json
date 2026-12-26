@@ -1,24 +1,11 @@
 {
-  "name": "pkstore-android",
-  "version": "2.0.0",
-  "description": "",
-  "main": "app.js",
+  "name": "icegloo-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IceGloo PWA y aplicación Android",
   "scripts": {
-    "build:physics": "node scripts/build-pk-physics.mjs",
-    "build:studio-runtime": "node pkstudio/3d/generar-runtime.js",
-    "sync:www": "node scripts/copy-www.mjs",
-    "test": "npm test --prefix pkstudio/vendor/pk-physics-source"
+    "sync:www": "node scripts/copy-www.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/misterborder56-oss/PkStore.git"
-  },
-  "keywords": [],
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/misterborder56-oss/PkStore/issues"
-  },
-  "homepage": "https://github.com/misterborder56-oss/PkStore#readme",
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/core": "^9.0.0"
@@ -29,3 +16,4 @@
     "esbuild": "0.28.2"
   }
 }
+

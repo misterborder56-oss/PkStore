@@ -1,18 +1,17 @@
-name: Crear APK de PkStore
+name: Crear APK de IceGloo
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
-      - pkstore-2.0
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Compilar APK Android
+    name: Compilar IceGloo para Android
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -32,8 +31,7 @@ jobs:
           packages: ''
 
       - name: Instalar paquetes Android
-        run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
@@ -43,12 +41,6 @@ jobs:
 
       - name: Instalar dependencias
         run: npm ci
-
-      - name: Construir y probar PK Physics
-        run: |
-          npm run build:physics
-          npm run build:studio-runtime
-          npm test
 
       - name: Sincronizar fuentes web con www
         run: npm run sync:www
@@ -89,7 +81,7 @@ jobs:
         if: ${{ env.HAS_SIGNING == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: PkStore-2.0-APK-firmado
+          name: IceGloo-1.0-APK-firmado
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
@@ -97,6 +89,7 @@ jobs:
         if: ${{ env.HAS_SIGNING != 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: PkStore-2.0-APK-debug
+          name: IceGloo-1.0-APK-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
