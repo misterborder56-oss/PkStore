@@ -8,6 +8,7 @@ const files = [
   "index.html",
   "styles.css",
   "app.js",
+  "ice-code.js",
   "config.js",
   "sw.js",
   "manifest.webmanifest"
