@@ -123,7 +123,9 @@
       byId("accountEmail").textContent = user.email || "Tu cuenta IceGloo";
       setStatus("");
       setAccountStatus("");
+      window.IceCode?.mount(supabase, user);
     } else {
+      window.IceCode?.unmount();
       setMode("login", { focus: false });
     }
   }
@@ -291,6 +293,7 @@
     const button = byId("signOutButton");
     button.disabled = true;
     try {
+      await window.IceCode?.flushSave();
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
     } catch {
