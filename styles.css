@@ -138,7 +138,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .session-note { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 3px 0 22px; color: #aaa1b3; font-size: .68rem; }
 .secondary-button { min-height: 43px; width: 100%; border: 1px solid rgba(218,194,240,.17); border-radius: 12px; background: rgba(255,255,255,.025); color: #ded4ea; cursor: pointer; font-size: .75rem; font-weight: 620; transition: border-color .18s, background .18s; }
 .secondary-button:hover { border-color: rgba(201,147,246,.44); background: rgba(161,83,214,.1); }
-.legacy-login-button { margin-top: -3px; padding: 0 12px; }
+.oauth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 11px; color: #847b8e; font-size: .55rem; font-weight: 680; letter-spacing: .13em; }
+.oauth-divider::before, .oauth-divider::after { height: 1px; flex: 1; background: rgba(255,255,255,.075); content: ""; }
+.google-button { min-height: 45px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid rgba(255,255,255,.72); border-radius: 12px; background: #fff; color: #24202b; cursor: pointer; font-size: .75rem; font-weight: 650; transition: background .18s, box-shadow .18s, transform .18s; }
+.google-button svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.google-button:hover { background: #f8f6fb; box-shadow: 0 7px 20px rgba(0,0,0,.18); transform: translateY(-1px); }
+.google-button:active { transform: translateY(0); }
+.google-button:disabled { cursor: progress; opacity: .68; }
 
 .site-footer { display: flex; justify-content: space-between; gap: 20px; padding: 0 0 24px; color: #6f6877; font-size: .64rem; }
 
