@@ -273,7 +273,9 @@ button?.addEventListener("click", () => {
     savePromise = supabase.from("ice_code_projects")
       .update({ name: projectName, files: project.files, updated_at: new Date().toISOString() })
       .eq("id", project.id)
-      .eq("owner_id", userId);
+      .eq("owner_id", userId)
+      .select("id")
+      .single();
     try {
       const { error } = await savePromise;
       if (error) throw error;
