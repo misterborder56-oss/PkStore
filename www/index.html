@@ -5,14 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#09070f">
   <meta name="description" content="IceGloo: tu espacio digital, con acceso protegido.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://uwqmmnlxapcxejtnnhzs.supabase.co wss://uwqmmnlxapcxejtnnhzs.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: blob: https:; style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com blob:; style-src-attr 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com blob:; connect-src 'self' https://uwqmmnlxapcxejtnnhzs.supabase.co wss://uwqmmnlxapcxejtnnhzs.supabase.co; frame-src 'self' blob:; font-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; manifest-src 'self'; worker-src 'self' blob:">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icegloo-icon-192.png">
   <link rel="apple-touch-icon" href="assets/icegloo-icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/fold/foldgutter.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/theme/material-darker.min.css">
   <title>IceGloo — Tu espacio empieza aquí</title>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/codemirror.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/edit/closebrackets.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/edit/matchbrackets.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/selection/active-line.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/fold/foldcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/fold/brace-fold.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/fold/foldgutter.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/xml/xml.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/javascript/javascript.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/css/css.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/mode/htmlmixed/htmlmixed.min.js"></script>
   <script defer src="config.js"></script>
+  <script defer src="ice-code.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -140,14 +155,52 @@
         </div>
 
         <section id="accountPanel" class="account-panel" hidden aria-labelledby="accountTitle">
-          <div class="account-avatar" aria-hidden="true"><img src="assets/icegloo-icon-512.png" alt=""></div>
-          <p class="eyebrow account-eyebrow">ACCESO CONFIRMADO</p>
-          <h2 id="accountTitle">Tu espacio está listo.</h2>
-          <p class="account-copy">Has iniciado sesión en IceGloo con</p>
-          <p id="accountEmail" class="account-email"></p>
-          <div class="session-note"><span class="status-dot" aria-hidden="true"></span><span>Sesión activa y protegida por Supabase Auth</span></div>
-          <p id="accountStatus" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
-          <button id="signOutButton" class="secondary-button" type="button">Cerrar sesión</button>
+          <h1 id="accountTitle" class="visually-hidden">Ice Code</h1>
+          <header class="ide-topbar">
+            <a class="ide-brand" href="./" aria-label="IceGloo"><img src="assets/icegloo-icon-192.png" alt=""><span>IceGloo</span><i></i><strong>Ice Code</strong></a>
+            <div class="ide-project-controls">
+              <select id="projectSelect" aria-label="Proyecto"></select>
+              <input id="projectNameInput" class="ide-project-name-input" type="text" value="Mi sitio" aria-label="Nombre del proyecto" maxlength="80">
+              <button id="newProjectButton" class="ide-icon-button" type="button" title="Crear proyecto" aria-label="Crear proyecto">＋</button>
+            </div>
+            <div class="ide-actions">
+              <span id="cloudSaveState" class="cloud-save-state" role="status" aria-live="polite">Conectando…</span>
+              <button id="saveProjectButton" class="ide-action-button" type="button" title="Guardar proyecto (Ctrl+S)">Guardar</button>
+              <button id="previewToggleButton" class="ide-action-button ide-action-button--subtle" type="button" aria-pressed="false">Vista previa</button>
+              <button id="signOutButton" class="ide-signout-button" type="button">Salir</button>
+            </div>
+          </header>
+          <div class="ide-workspace" id="ideWorkspace">
+            <aside class="ide-activitybar" aria-label="Vistas de Ice Code">
+              <button class="ide-activity is-active" type="button" aria-label="Explorador de archivos" title="Explorador"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 5.5h6l2 2h9v11h-17z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.5 8h17" stroke="currentColor" stroke-width="1.5"/></svg></button>
+              <button class="ide-activity" id="activityPreviewButton" type="button" aria-label="Vista previa" title="Vista previa"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></button>
+            </aside>
+            <aside class="ide-explorer">
+              <div class="ide-explorer-heading"><span>EXPLORER</span><button id="newFileButton" class="ide-icon-button" type="button" title="Nuevo archivo" aria-label="Nuevo archivo">＋</button></div>
+              <div class="ide-project-root"><span class="ide-chevron">⌄</span><span id="explorerProjectName">MI SITIO</span></div>
+              <nav id="fileTree" class="ide-file-tree" aria-label="Archivos del proyecto"></nav>
+              <div class="ide-explorer-bottom"><span class="ide-account-label">ICEGLOO CLOUD</span><span id="accountEmail" class="ide-account-email"></span><span id="accountStatus" class="ide-account-status" role="status" aria-live="polite"></span></div>
+            </aside>
+            <main class="ide-main">
+              <div id="editorTabs" class="ide-tabs" role="tablist" aria-label="Archivos abiertos"></div>
+              <div class="ide-editor-stage">
+                <div id="codeEditor" class="ide-code-editor" aria-label="Editor de código"></div>
+                <section id="previewPane" class="ide-preview-pane" hidden aria-label="Vista previa del proyecto">
+                  <div class="ide-preview-toolbar"><span><i></i> VISTA PREVIA</span><button id="refreshPreviewButton" class="ide-icon-button" type="button" title="Actualizar vista previa" aria-label="Actualizar vista previa">↻</button></div>
+                  <iframe id="livePreview" title="Vista previa del sitio" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+                </section>
+              </div>
+              <footer class="ide-statusbar"><span class="ide-status-brand">ICE CODE</span><span id="editorMessage">Proyecto listo</span><span class="ide-status-spacer"></span><span id="cursorPosition">Ln 1, Col 1</span><span id="activeLanguage">HTML</span><span class="ide-status-cloud">● Supabase</span></footer>
+            </main>
+          </div>
+          <div id="newFileDialog" class="ide-dialog-backdrop" hidden>
+            <form id="newFileForm" class="ide-dialog" role="dialog" aria-modal="true" aria-labelledby="newFileTitle">
+              <h2 id="newFileTitle">Nuevo archivo</h2>
+              <label for="newFileName">Nombre del archivo</label>
+              <input id="newFileName" name="fileName" type="text" placeholder="components.js" autocomplete="off" required maxlength="80">
+              <div class="ide-dialog-actions"><button id="cancelNewFileButton" class="ide-dialog-cancel" type="button">Cancelar</button><button class="ide-action-button" type="submit">Crear archivo</button></div>
+            </form>
+          </div>
         </section>
 
         <div class="card-bottom"><span>ICEGLOO <span class="bottom-slash">/</span> ACCESO</span><span>01 — TU CUENTA</span></div>
