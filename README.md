@@ -1,8 +1,10 @@
 # IceGloo
 
-IceGloo reemplaza la experiencia anterior de PkStore con una interfaz adaptable centrada en el acceso. Incluye inicio de sesión con correo y contraseña o Google OAuth, registro, verificación por correo, recuperación de contraseña, cierre de sesión y una pantalla de bienvenida autenticada.
+IceGloo reemplaza la experiencia anterior de PkStore con una interfaz adaptable centrada en el acceso. Incluye inicio de sesión con correo y contraseña o Google OAuth, registro, verificación por correo, recuperación de contraseña, cierre de sesión y el editor Ice Code.
 
 El botón **Continuar con Google** inicia OAuth con Supabase Auth. Para habilitarlo, configura Google en **Authentication → Sign In / Providers** de Supabase y permite la URL de IceGloo en **Authentication → URL Configuration → Redirect URLs**.
+
+Ice Code permite editar HTML, CSS y JavaScript, ver una vista previa aislada, crear proyectos y archivos, y guardar los cambios automáticamente en IceGloo Cloud. Cada proyecto queda protegido por políticas RLS para que la cuenta solo pueda leer y modificar sus propios archivos. Los proyectos Android y la publicación web se añadirán como funciones de exportación en una fase posterior.
 
 ## Configuración de Supabase
 
