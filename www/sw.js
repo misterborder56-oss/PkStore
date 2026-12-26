@@ -5,6 +5,7 @@ const SHELL_FILES = [
   "./styles.css",
   "./config.js",
   "./app.js",
+  "./ice-code.js",
   "./manifest.webmanifest",
   "./assets/icegloo-icon-192.png",
   "./assets/icegloo-icon-512.png"
