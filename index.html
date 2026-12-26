@@ -155,43 +155,99 @@
         </div>
 
         <section id="accountPanel" class="account-panel" hidden aria-labelledby="accountTitle">
-          <h1 id="accountTitle" class="visually-hidden">Ice Code</h1>
-          <header class="ide-topbar">
-            <a class="ide-brand" href="./" aria-label="IceGloo"><img src="assets/icegloo-icon-192.png" alt=""><span>IceGloo</span><i></i><strong>Ice Code</strong></a>
-            <div class="ide-project-controls">
-              <select id="projectSelect" aria-label="Proyecto"></select>
-              <input id="projectNameInput" class="ide-project-name-input" type="text" value="Mi sitio" aria-label="Nombre del proyecto" maxlength="80">
-              <button id="newProjectButton" class="ide-icon-button" type="button" title="Crear proyecto" aria-label="Crear proyecto">＋</button>
-            </div>
-            <div class="ide-actions">
-              <span id="cloudSaveState" class="cloud-save-state" role="status" aria-live="polite">Conectando…</span>
-              <button id="saveProjectButton" class="ide-action-button" type="button" title="Guardar proyecto (Ctrl+S)">Guardar</button>
-              <button id="previewToggleButton" class="ide-action-button ide-action-button--subtle" type="button" aria-pressed="false">Vista previa</button>
-              <button id="signOutButton" class="ide-signout-button" type="button">Salir</button>
-            </div>
-          </header>
-          <div class="ide-workspace" id="ideWorkspace">
-            <aside class="ide-activitybar" aria-label="Vistas de Ice Code">
-              <button class="ide-activity is-active" type="button" aria-label="Explorador de archivos" title="Explorador"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 5.5h6l2 2h9v11h-17z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.5 8h17" stroke="currentColor" stroke-width="1.5"/></svg></button>
-              <button class="ide-activity" id="activityPreviewButton" type="button" aria-label="Vista previa" title="Vista previa"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></button>
-            </aside>
-            <aside class="ide-explorer">
-              <div class="ide-explorer-heading"><span>EXPLORER</span><button id="newFileButton" class="ide-icon-button" type="button" title="Nuevo archivo" aria-label="Nuevo archivo">＋</button></div>
-              <div class="ide-project-root"><span class="ide-chevron">⌄</span><span id="explorerProjectName">MI SITIO</span></div>
-              <nav id="fileTree" class="ide-file-tree" aria-label="Archivos del proyecto"></nav>
-              <div class="ide-explorer-bottom"><span class="ide-account-label">ICEGLOO CLOUD</span><span id="accountEmail" class="ide-account-email"></span><span id="accountStatus" class="ide-account-status" role="status" aria-live="polite"></span></div>
-            </aside>
-            <main class="ide-main">
-              <div id="editorTabs" class="ide-tabs" role="tablist" aria-label="Archivos abiertos"></div>
-              <div class="ide-editor-stage">
-                <div id="codeEditor" class="ide-code-editor" aria-label="Editor de código"></div>
-                <section id="previewPane" class="ide-preview-pane" hidden aria-label="Vista previa del proyecto">
-                  <div class="ide-preview-toolbar"><span><i></i> VISTA PREVIA</span><button id="refreshPreviewButton" class="ide-icon-button" type="button" title="Actualizar vista previa" aria-label="Actualizar vista previa">↻</button></div>
-                  <iframe id="livePreview" title="Vista previa del sitio" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
-                </section>
+          <h1 id="accountTitle" class="visually-hidden">IceGloo workspace</h1>
+          <div class="ice-app-shell">
+            <aside class="ice-sidebar" aria-label="Navegación principal">
+              <a class="sidebar-brand" href="./" aria-label="IceGloo, inicio">
+                <span class="sidebar-brand-mark"><img src="assets/icegloo-icon-192.png" alt=""></span>
+                <span class="sidebar-brand-copy"><strong>IceGloo.</strong><small><i></i> Tu espacio, protegido</small></span>
+              </a>
+              <nav class="sidebar-nav" aria-label="Secciones de IceGloo">
+                <button class="sidebar-nav-item" type="button" data-app-view="dashboard"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg><span>Dashboard</span></button>
+                <button class="sidebar-nav-item" type="button" data-app-view="spaces"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21" stroke="currentColor" stroke-width="1.5"/></svg><span>Mis espacios</span></button>
+                <button class="sidebar-nav-item is-active" type="button" data-app-view="code" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.5 6-6 6 6 6M15.5 6l6 6-6 6M14 3.5 10 20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sección Código</span></button>
+                <button class="sidebar-nav-item" type="button" data-app-view="apks"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.8" stroke="currentColor" stroke-width="1.5"/><path d="M9 7h6M10 17h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m8 3 1.5 2M16 3l-1.5 2" stroke="currentColor" stroke-width="1.4"/></svg><span>APKs y aplicaciones</span></button>
+                <button class="sidebar-nav-item" type="button" data-app-view="repositories"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="5" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="19" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 5.5c6 0 8 2 8 2M7 7v10" stroke="currentColor" stroke-width="1.5"/></svg><span>Repositorios</span></button>
+                <button class="sidebar-nav-item" type="button" data-app-view="settings"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.5"/><path d="m19.4 13.5 1.1 1.9-2 3.4-2.2-.1a7.9 7.9 0 0 1-1.8 1l-1 1.8H9.5l-1-1.8a7.9 7.9 0 0 1-1.8-1l-2.2.1-2-3.4 1.1-1.9a7.4 7.4 0 0 1 0-2.1l-1.1-1.9 2-3.4 2.2.1a7.9 7.9 0 0 1 1.8-1l1-1.8h4l1 1.8a7.9 7.9 0 0 1 1.8 1l2.2-.1 2 3.4-1.1 1.9a7.4 7.4 0 0 1 0 2.1Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span>Configuración</span></button>
+              </nav>
+              <div class="sidebar-user">
+                <span class="sidebar-avatar" id="sidebarAvatar">IG</span>
+                <span class="sidebar-user-copy"><strong>Cuenta IceGloo</strong><small id="accountEmail"></small><small id="accountStatus" class="sidebar-account-status" role="status" aria-live="polite"></small></span>
+                <button id="signOutButton" class="sidebar-signout" type="button" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M14 8l4 4-4 4M18 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               </div>
-              <footer class="ide-statusbar"><span class="ide-status-brand">ICE CODE</span><span id="editorMessage">Proyecto listo</span><span class="ide-status-spacer"></span><span id="cursorPosition">Ln 1, Col 1</span><span id="activeLanguage">HTML</span><span class="ide-status-cloud">● Supabase</span></footer>
-            </main>
+            </aside>
+            <div class="ice-main">
+              <header class="app-topbar">
+                <div class="app-topbar-heading"><div class="app-breadcrumb"><span>IceGloo</span><b>›</b><span id="breadcrumbSection">Sección Código</span><b>›</b><strong id="breadcrumbDetail">APKs</strong></div><h2 id="pageHeading">Sección Código / APKs</h2></div>
+                <div class="app-topbar-actions">
+                  <label class="workspace-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="workspaceSearch" type="search" placeholder="Buscar código, espacios o APKs…" aria-label="Buscar en IceGloo"><kbd>↵</kbd></label>
+                  <button class="topbar-notifications" type="button" title="Notificaciones" aria-label="Notificaciones"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i></button>
+                  <span class="protected-pill"><i></i> Tu espacio, protegido</span>
+                  <span class="topbar-avatar" id="headerAvatar" aria-hidden="true">IG</span>
+                </div>
+              </header>
+              <main class="workspace-content">
+                <section id="dashboardPage" class="app-page" hidden aria-labelledby="dashboardTitle">
+                  <div class="page-intro"><span class="section-eyebrow">RESUMEN DEL ESPACIO</span><h2 id="dashboardTitle">Todo listo para crear.</h2><p>Tu código, proyectos y herramientas están reunidos en un solo lugar.</p></div>
+                  <div class="overview-grid">
+                    <article class="overview-card overview-card--primary"><div class="overview-card-icon">✦</div><div><span class="overview-label">TU ESPACIO ACTIVO</span><h3 id="dashboardProjectName">Mi sitio</h3><p>Abre Ice Code para seguir construyendo tu página.</p></div><button class="primary-button" type="button" data-open-view="code">Abrir Ice Code <span>→</span></button></article>
+                    <article class="overview-stat"><span class="overview-stat-icon">⌘</span><strong>Ice Code</strong><small>Editor web conectado a IceGloo Cloud</small><button type="button" data-open-view="code">Continuar editando <span>→</span></button></article>
+                    <article class="overview-stat"><span class="overview-stat-icon">▣</span><strong>APK</strong><small id="dashboardApkStatus">Sin compilaciones todavía</small><button type="button" data-open-view="apks">Ver aplicaciones <span>→</span></button></article>
+                    <article class="overview-stat"><span class="overview-stat-icon">◇</span><strong>Guardado en la nube</strong><small>Tus proyectos se asocian a tu cuenta</small><button type="button" data-open-view="spaces">Ver mis espacios <span>→</span></button></article>
+                  </div>
+                </section>
+                <section id="spacesPage" class="app-page" hidden aria-labelledby="spacesTitle">
+                  <div class="page-intro"><span class="section-eyebrow">ICEGLOO CLOUD</span><h2 id="spacesTitle">Mis espacios</h2><p>Proyectos guardados en tu cuenta IceGloo.</p></div>
+                  <div id="workspaceProjectsList" class="space-project-list"></div>
+                  <button class="primary-button" type="button" data-open-view="code">Abrir proyecto en Ice Code <span>→</span></button>
+                </section>
+                <section id="codePage" class="app-page app-page--code" aria-labelledby="codePageTitle">
+                  <div class="code-project-card">
+                    <div class="code-project-symbol"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.5 6-6 6 6 6M15.5 6l6 6-6 6M14 3.5 10 20.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <div class="code-project-summary"><span class="section-eyebrow">SECCIÓN CÓDIGO · ICE CODE</span><h2 id="codePageTitle"><span id="heroProjectName">Mi sitio</span></h2><p>Proyecto web · HTML, CSS y JavaScript · Guardado en IceGloo Cloud</p></div>
+                    <div class="code-project-tools">
+                      <select id="projectSelect" aria-label="Proyecto"></select>
+                      <input id="projectNameInput" class="ide-project-name-input" type="text" value="Mi sitio" aria-label="Nombre del proyecto" maxlength="80">
+                      <button id="newProjectButton" class="ide-icon-button" type="button" title="Crear proyecto" aria-label="Crear proyecto">＋</button>
+                      <span id="cloudSaveState" class="cloud-save-state" role="status" aria-live="polite">Conectando…</span>
+                      <button id="saveProjectButton" class="primary-button primary-button--compact" type="button" title="Guardar proyecto (Ctrl+S)">Guardar</button>
+                      <button id="previewToggleButton" class="secondary-button" type="button" aria-pressed="false">Vista previa</button>
+                    </div>
+                  </div>
+                  <section class="editor-card" aria-label="Editor Ice Code">
+                    <header class="editor-card-heading"><div><span class="editor-card-mark">⌘</span><h3>Sección Código <small>(Editor Ice Code)</small></h3></div><div class="editor-card-tools"><span id="editorModeLabel" class="language-pill">HTML</span><button id="copyCodeButton" class="copy-code-button" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-8A1.5 1.5 0 0 0 5 5.5v9A1.5 1.5 0 0 0 6.5 16H8" stroke="currentColor" stroke-width="1.5"/></svg><span>Copiar código</span></button></div></header>
+                    <div class="ide-workspace" id="ideWorkspace">
+                      <aside class="ide-activitybar" aria-label="Vistas de Ice Code">
+                        <button class="ide-activity is-active" type="button" aria-label="Explorador de archivos" title="Explorador"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 5.5h6l2 2h9v11h-17z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.5 8h17" stroke="currentColor" stroke-width="1.5"/></svg></button>
+                        <button class="ide-activity" id="activityPreviewButton" type="button" aria-label="Vista previa" title="Vista previa"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></button>
+                      </aside>
+                      <aside class="ide-explorer">
+                        <div class="ide-explorer-heading"><span>EXPLORER</span><button id="newFileButton" class="ide-icon-button" type="button" title="Nuevo archivo" aria-label="Nuevo archivo">＋</button></div>
+                        <div class="ide-project-root"><span class="ide-chevron">⌄</span><span id="explorerProjectName">MI SITIO</span></div>
+                        <nav id="fileTree" class="ide-file-tree" aria-label="Archivos del proyecto"></nav>
+                        <div class="ide-explorer-bottom"><span class="ide-account-label">ICEGLOO CLOUD</span><span id="accountStatus" class="ide-account-status" role="status" aria-live="polite"></span></div>
+                      </aside>
+                      <main class="ide-main">
+                        <div id="editorTabs" class="ide-tabs" role="tablist" aria-label="Archivos abiertos"></div>
+                        <div class="ide-editor-stage">
+                          <div id="codeEditor" class="ide-code-editor" aria-label="Editor de código"></div>
+                          <section id="previewPane" class="ide-preview-pane" hidden aria-label="Vista previa del proyecto"><div class="ide-preview-toolbar"><span><i></i> VISTA PREVIA</span><button id="refreshPreviewButton" class="ide-icon-button" type="button" title="Actualizar vista previa" aria-label="Actualizar vista previa">↻</button></div><iframe id="livePreview" title="Vista previa del sitio" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></section>
+                        </div>
+                        <footer class="ide-statusbar"><span class="ide-status-brand">ICE CODE</span><span id="editorMessage">Proyecto listo</span><span class="ide-status-spacer"></span><span id="cursorPosition">Ln 1, Col 1</span><span id="activeLanguage">HTML</span><span class="ide-status-cloud">● IceGloo Cloud</span></footer>
+                      </main>
+                    </div>
+                  </section>
+                  <div class="code-info-grid"><article class="code-info-card"><span class="info-card-icon">⌘</span><div><span class="overview-label">PLATAFORMA</span><strong>Proyecto web</strong><small>Editor Ice Code con vista previa</small></div></article><article class="code-info-card"><span class="info-card-icon">▣</span><div><span class="overview-label">APK ANDROID</span><strong>Sin compilación</strong><small>La compilación APK se añadirá después</small></div></article><article class="code-info-card"><span class="info-card-icon">◇</span><div><span class="overview-label">ALMACENAMIENTO</span><strong>IceGloo Cloud</strong><small>Solo tu cuenta puede acceder</small></div></article></div>
+                </section>
+                <section id="apksPage" class="app-page" hidden aria-labelledby="apksTitle">
+                  <div class="page-intro"><span class="section-eyebrow">APKS Y APLICACIONES</span><h2 id="apksTitle">Tus aplicaciones</h2><p>Tu proyecto está guardado. La compilación e instalación de APK se añadirá a IceGloo en una fase posterior.</p></div>
+                  <article class="apk-empty-card"><div class="apk-empty-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.8" stroke="currentColor" stroke-width="1.5"/><path d="M9 7h6M10 17h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m8 3 1.5 2M16 3l-1.5 2" stroke="currentColor" stroke-width="1.4"/></svg></div><div><span class="section-eyebrow">ANDROID</span><h3>Aún no hay un APK compilado</h3><p>Cuando la herramienta de construcción esté lista, aquí podrás revisar y descargar las versiones de tu app.</p></div><button class="primary-button" type="button" data-open-view="code">Volver a Ice Code <span>→</span></button></article>
+                </section>
+                <section id="repositoriesPage" class="app-page" hidden aria-labelledby="repositoriesTitle"><div class="page-intro"><span class="section-eyebrow">CÓDIGO FUENTE</span><h2 id="repositoriesTitle">Repositorios</h2><p>Abre el repositorio principal de IceGloo en GitHub.</p></div><article class="repository-card"><div class="repository-mark">⌘</div><div><span class="section-eyebrow">GITHUB · MAIN</span><h3>misterborder56-oss / IceGloo</h3><p>Interfaz IceGloo, Ice Code y archivos de la aplicación.</p></div><a class="secondary-button" href="https://github.com/misterborder56-oss/IceGloo" target="_blank" rel="noopener noreferrer">Abrir repositorio <span>↗</span></a></article></section>
+                <section id="settingsPage" class="app-page" hidden aria-labelledby="settingsTitle"><div class="page-intro"><span class="section-eyebrow">TU CUENTA</span><h2 id="settingsTitle">Configuración</h2><p>Información de tu cuenta IceGloo y seguridad del espacio.</p></div><article class="settings-card"><div class="settings-avatar" id="settingsAvatar">IG</div><div><span class="overview-label">CUENTA CONECTADA</span><strong id="settingsAccountEmail"></strong><small>Autenticación gestionada por Supabase Auth</small></div><span class="secure-check">✓ Conexión protegida</span></article></section>
+              </main>
+              <p id="workspaceSearchStatus" class="visually-hidden" aria-live="polite"></p>
+            </div>
           </div>
           <div id="newFileDialog" class="ide-dialog-backdrop" hidden>
             <form id="newFileForm" class="ide-dialog" role="dialog" aria-modal="true" aria-labelledby="newFileTitle">
