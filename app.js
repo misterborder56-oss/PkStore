@@ -7,6 +7,8 @@
   const status = byId("authStatus");
   const authTitle = byId("authTitle");
   const authSubtitle = byId("authSubtitle");
+  const oauthDivider = byId("oauthDivider");
+  const googleOAuthButton = byId("googleOAuthButton");
   const rememberSession = byId("rememberSession");
   const storageKey = "icegloo-auth-session";
   const forms = {
@@ -81,6 +83,9 @@
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-pressed", String(active));
     }
+    const showOAuth = mode === "login" || mode === "register";
+    oauthDivider.hidden = !showOAuth;
+    googleOAuthButton.hidden = !showOAuth;
 
     const headings = {
       login: ["Qué bueno verte.", "Entra a tu cuenta y vuelve a tu espacio."],
@@ -136,6 +141,9 @@
       return "No se pudo iniciar sesión. Revisa el correo y la contraseña.";
     }
     if (/email not confirmed/.test(message)) return "Confirma tu correo desde el enlace que te enviamos y vuelve a entrar.";
+    if (action === "oauth" && /unsupported provider|provider.*(disabled|not enabled)|google.*(disabled|not enabled)/.test(message)) {
+      return "El acceso con Google aún no está activado en Supabase.";
+    }
     if (/network|fetch|failed to fetch/.test(message)) return "No hay conexión con el servicio. Revisa internet e inténtalo otra vez.";
     return "No se pudo completar la solicitud. Inténtalo de nuevo en unos minutos.";
   }
@@ -161,7 +169,29 @@
     for (const form of Object.values(forms)) {
       for (const button of form.querySelectorAll("button[type=submit]")) button.disabled = true;
     }
+    googleOAuthButton.disabled = true;
     setStatus(message, "error");
+  }
+
+  async function handleGoogleOAuth() {
+    if (!supabase) return;
+    googleOAuthButton.disabled = true;
+    googleOAuthButton.setAttribute("aria-busy", "true");
+    setStatus("Conectando con Google…", "info");
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: redirectToCurrentPage(),
+          queryParams: { prompt: "select_account" }
+        }
+      });
+      if (error) throw error;
+    } catch (error) {
+      setStatus(userFacingError(error, "oauth"), "error");
+      googleOAuthButton.disabled = false;
+      googleOAuthButton.removeAttribute("aria-busy");
+    }
   }
 
   async function handleLogin(event) {
@@ -292,6 +322,7 @@
   forms.register.addEventListener("submit", handleRegister);
   forms.recover.addEventListener("submit", handleRecovery);
   forms.updatePassword.addEventListener("submit", handlePasswordUpdate);
+  googleOAuthButton.addEventListener("click", handleGoogleOAuth);
   byId("signOutButton").addEventListener("click", handleSignOut);
 
   const config = window.ICEGLOO_CONFIG;
