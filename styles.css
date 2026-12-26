@@ -138,6 +138,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .session-note { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 3px 0 22px; color: #aaa1b3; font-size: .68rem; }
 .secondary-button { min-height: 43px; width: 100%; border: 1px solid rgba(218,194,240,.17); border-radius: 12px; background: rgba(255,255,255,.025); color: #ded4ea; cursor: pointer; font-size: .75rem; font-weight: 620; transition: border-color .18s, background .18s; }
 .secondary-button:hover { border-color: rgba(201,147,246,.44); background: rgba(161,83,214,.1); }
+.legacy-login-button { margin-top: -3px; padding: 0 12px; }
 
 .site-footer { display: flex; justify-content: space-between; gap: 20px; padding: 0 0 24px; color: #6f6877; font-size: .64rem; }
 
